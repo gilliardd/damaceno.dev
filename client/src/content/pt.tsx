@@ -133,7 +133,6 @@ export const pt = {
     texto:
       "Mapas interativos das arquiteturas que projeto e opero em produção. Cada simulador abre sob demanda com fluxos passo a passo e inspetor técnico.",
     abrir: "Abrir simulador",
-    novaAba: "Nova aba ↗",
     bloco1: "Engenharia, Infraestrutura & Segurança",
     bloco1Nota: "3 simuladores independentes",
     defesa: {
@@ -290,7 +289,6 @@ export const pt = {
   modal: {
     demonstracao: "Demonstração",
     arquitetura: "Arquitetura",
-    novaAba: "Abrir em nova aba ↗",
     fecharVideo: "Fechar vídeo",
     fecharMapa: "Fechar simulador",
   },

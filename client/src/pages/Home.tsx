@@ -389,7 +389,6 @@ export function Home({ lang }: { lang: Lang }) {
               </div>
               <div className="arq-acoes">
                 <button type="button" className="botao botao-sm botao-destaque" onClick={() => setMapa("defesa")}>{t.arquitetura.abrir}</button>
-                <a className="arq-link" href={mapaUrl("defesa")} target="_blank" rel="noopener">{t.arquitetura.novaAba}</a>
               </div>
             </article>
 
@@ -404,7 +403,6 @@ export function Home({ lang }: { lang: Lang }) {
               </div>
               <div className="arq-acoes">
                 <button type="button" className="botao botao-sm botao-destaque" onClick={() => setMapa("microservicos")}>{t.arquitetura.abrir}</button>
-                <a className="arq-link" href={mapaUrl("microservicos")} target="_blank" rel="noopener">{t.arquitetura.novaAba}</a>
               </div>
             </article>
 
@@ -419,7 +417,6 @@ export function Home({ lang }: { lang: Lang }) {
               </div>
               <div className="arq-acoes">
                 <button type="button" className="botao botao-sm botao-destaque" onClick={() => setMapa("dev")}>{t.arquitetura.abrir}</button>
-                <a className="arq-link" href={mapaUrl("dev")} target="_blank" rel="noopener">{t.arquitetura.novaAba}</a>
               </div>
             </article>
           </div>
@@ -443,7 +440,6 @@ export function Home({ lang }: { lang: Lang }) {
             </div>
             <div className="arq-acoes">
               <button type="button" className="botao botao-sm botao-destaque" onClick={() => setMapa("mkt")}>{t.arquitetura.abrir}</button>
-              <a className="arq-link" href={mapaUrl("mkt")} target="_blank" rel="noopener">{t.arquitetura.novaAba}</a>
             </div>
           </article>
         </div>
@@ -611,7 +607,6 @@ export function Home({ lang }: { lang: Lang }) {
               <span id="map-modal-sub">{simulador?.sub}</span>
             </div>
             <div className="modal-acoes">
-              <a className="botao botao-sm" id="map-modal-ext" href={simulador ? simulador.url : "#"} target="_blank" rel="noopener">{t.modal.novaAba}</a>
               <button type="button" className="modal-fechar" id="map-modal-close" aria-label={t.modal.fecharMapa} onClick={() => setMapa(null)}>×</button>
             </div>
           </div>

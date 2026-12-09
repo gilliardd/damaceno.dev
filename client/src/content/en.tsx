@@ -133,7 +133,6 @@ export const en: Conteudo = {
     texto:
       "Interactive maps of the architectures I design and run in production. Each simulator opens on demand with step-by-step flows and a technical inspector.",
     abrir: "Open simulator",
-    novaAba: "New tab ↗",
     bloco1: "Engineering, Infrastructure & Security",
     bloco1Nota: "3 independent simulators",
     defesa: {
@@ -290,7 +289,6 @@ export const en: Conteudo = {
   modal: {
     demonstracao: "Demo",
     arquitetura: "Architecture",
-    novaAba: "Open in new tab ↗",
     fecharVideo: "Close video",
     fecharMapa: "Close simulator",
   },

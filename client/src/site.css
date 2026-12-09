@@ -256,8 +256,8 @@ ul,ol{padding:0;list-style:none}
 
 /* TOQUE: área de toque maior nos links pequenos, sem mudar o visual */
 @media (pointer:coarse){
-  .arq-link,.btn-demo,.contatos a:not(.botao){position:relative}
-  .arq-link::before,.btn-demo::before,.contatos a:not(.botao)::before{content:"";position:absolute;inset:-13px -8px}
+  .btn-demo,.contatos a:not(.botao){position:relative}
+  .btn-demo::before,.contatos a:not(.botao)::before{content:"";position:absolute;inset:-13px -8px}
   .btn-demo::before{inset:-7px 0}
   .contatos{row-gap:22px}
 }

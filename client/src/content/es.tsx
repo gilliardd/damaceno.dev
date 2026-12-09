@@ -133,7 +133,6 @@ export const es: Conteudo = {
     texto:
       "Mapas interactivos de las arquitecturas que diseño y opero en producción. Cada simulador se abre bajo demanda con flujos paso a paso e inspector técnico.",
     abrir: "Abrir simulador",
-    novaAba: "Nueva pestaña ↗",
     bloco1: "Ingeniería, Infraestructura & Seguridad",
     bloco1Nota: "3 simuladores independientes",
     defesa: {
@@ -290,7 +289,6 @@ export const es: Conteudo = {
   modal: {
     demonstracao: "Demostración",
     arquitetura: "Arquitectura",
-    novaAba: "Abrir en nueva pestaña ↗",
     fecharVideo: "Cerrar video",
     fecharMapa: "Cerrar simulador",
   },
