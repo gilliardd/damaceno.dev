@@ -1,0 +1,20 @@
+/* Estilos do painel (/login e /admin). Carregam só nessas duas telas, nunca no site público. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* O Tailwind entra sem o reset global (tailwind.config.ts) para não mexer no site.
+   Este é o mínimo que os utilitários precisam, valendo só dentro do painel. */
+:where(.painel) *,
+:where(.painel) ::before,
+:where(.painel) ::after {
+  border: 0 solid #353940;
+}
+:where(.painel) input,
+:where(.painel) button {
+  font: inherit;
+  color: inherit;
+}
+.painel input::placeholder {
+  color: #6f737a;
+}

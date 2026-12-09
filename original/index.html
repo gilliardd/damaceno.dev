@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gilliard Damaceno — damaceno.dev</title>
+<meta name="description" content="Gilliard Damaceno, desenvolvedor full-stack sênior e líder técnico. Produto, API, app, infraestrutura e defesa ativa em produção.">
+<meta property="og:title" content="Gilliard Damaceno — damaceno.dev">
+<meta property="og:description" content="Produto, API, app, infraestrutura e defesa ativa do código ao kernel.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://damaceno.dev">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111111'/%3E%3Ctext x='6' y='23' font-family='sans-serif' font-weight='700' font-size='20' fill='%23F5F5F7'%3Ed%3C/text%3E%3Ccircle cx='24' cy='21' r='2.5' fill='%23FF6A00'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Linguagem da família 00: carvão, Comfortaa, laranja só onde importa, rótulo à esquerda e conteúdo à direita. */
+:root{
+  color-scheme:dark;
+  --bg:#111111; --surface:#1A1C20; --surface2:#26292E; --border:#353940; --border2:#4B5058;
+  --text:#F5F5F7; --text2:#C1C3C7; --text3:#9A9DA3; --accent:#FF6A00; --accent-text:#FF8A3A;
+  --log:#874EE8; --ease:cubic-bezier(.2,0,0,1);
+  --pad:clamp(24px,6vw,96px);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Comfortaa,"Trebuchet MS",sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--text);text-decoration:none}
+button{font-family:inherit}
+::selection{background:rgba(255,106,0,.35)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+.rotulo{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+.mono{font-family:var(--mono)}
+.botao{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--border2);background:transparent;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;transition:border-color 200ms var(--ease),background 200ms var(--ease),color 200ms var(--ease)}
+.botao:hover{border-color:var(--text2);background:var(--surface)}
+.botao-destaque{border-color:var(--accent);color:var(--accent-text)}
+.botao-destaque:hover{background:var(--accent);color:#111111;border-color:var(--accent)}
+.botao-sm{height:38px;padding:0 14px;font-size:12px;border-radius:10px}
+
+.secao{padding:clamp(80px,13vh,152px) var(--pad);display:flex;flex-wrap:wrap;gap:40px clamp(40px,6vw,120px);border-top:1px solid var(--border)}
+.secao > .rotulo{flex:0 0 200px}
+.secao > .corpo{flex:1 1 520px;min-width:0;max-width:860px;display:flex;flex-direction:column;gap:clamp(28px,4vw,44px)}
+.secao h2{font-size:clamp(28px,3.6vw,48px);font-weight:700;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.secao h3{font-size:clamp(18px,1.6vw,22px);font-weight:700;line-height:1.3;letter-spacing:-.01em}
+.texto{font-size:clamp(16px,1.3vw,18px);line-height:1.6;color:var(--text2);text-wrap:pretty;max-width:680px}
+.cartao{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px}
+
+/* TOPO / HERO */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(17,17,17,.88);backdrop-filter:blur(12px);border-bottom:1px solid transparent;padding:0 var(--pad);transition:border-color 200ms var(--ease)}
+.topbar.scrolled{border-bottom-color:var(--border)}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;min-height:68px}
+.marca{font-weight:700;font-size:19px;letter-spacing:-.03em}
+.marca span{color:var(--accent)}
+.topbar nav{display:flex;flex-wrap:wrap;gap:4px clamp(14px,2.4vw,28px);font-size:13px;font-weight:500}
+.topbar nav a{color:var(--text2);padding:8px 0;transition:color 200ms var(--ease);position:relative}
+.topbar nav a:hover,.topbar nav a.ativo{color:var(--text)}
+.topbar nav a.ativo::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:999px;background:var(--accent)}
+
+.hero{position:relative;overflow:hidden;display:grid;grid-template-rows:1fr auto;padding:0 var(--pad) clamp(32px,5vh,56px)}
+.hero-miolo{display:grid;grid-template-columns:1fr;gap:clamp(32px,5vw,72px);align-items:end;padding:clamp(56px,10vh,124px) 0 clamp(40px,8vh,84px)}
+.hero-texto{display:flex;flex-direction:column;gap:clamp(22px,3vw,36px);max-width:860px}
+.barra{display:block;width:96px;height:8px;border-radius:999px;background:var(--accent);transform-origin:left;animation:draw 480ms var(--ease) 160ms both}
+.hero h1{font-weight:700;font-size:clamp(44px,8.2vw,112px);line-height:1;letter-spacing:-.02em;animation:rise 480ms var(--ease) 260ms both}
+.hero .lead{max-width:620px;font-size:clamp(17px,1.5vw,20px);line-height:1.55;color:var(--text2);text-wrap:pretty;animation:rise 480ms var(--ease) 360ms both}
+.hero .acoes{display:flex;flex-wrap:wrap;gap:12px;animation:rise 480ms var(--ease) 460ms both}
+.hero-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;animation:fade 480ms var(--ease) 560ms both}
+
+/* 01 — SEGURANÇA */
+#seguranca > .corpo{max-width:1280px}
+.seguranca-grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:stretch}
+@media (min-width:1080px){
+  .seguranca-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+}
+.defesa-card{display:flex;flex-direction:column;gap:20px;padding:clamp(20px,2.5vw,28px)}
+.defesa-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.defesa-topo .dica{font-family:var(--mono);font-size:11px;color:var(--accent-text);letter-spacing:.08em;text-transform:uppercase}
+.camadas-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.camadas-tabs{grid-template-columns:1fr}}
+.camada-btn{text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text2);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color 180ms var(--ease),background 180ms var(--ease),color 180ms var(--ease)}
+.camada-btn:hover{border-color:var(--border2);color:var(--text)}
+.camada-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--surface2);color:var(--text)}
+.camada-btn .num{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text3)}
+.camada-btn[aria-pressed="true"] .num{color:var(--accent-text)}
+.camada-btn .nome{font-size:14px;font-weight:700;line-height:1.3}
+
+.camada-painel{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px;flex:1}
+.camada-desc{font-size:14px;line-height:1.65;color:var(--text)}
+.camada-tags{display:flex;flex-wrap:wrap;gap:8px}
+.camada-tags span{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text2)}
+.camada-fluxo{font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--accent-text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow-x:auto}
+.defesa-rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:4px}
+
+.seguranca-lateral{display:flex;flex-direction:column;gap:16px}
+.seguranca-lateral .cartao{display:flex;flex-direction:column;gap:16px;flex:1}
+.pontos{display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.55;color:var(--text2)}
+.pontos li{display:grid;grid-template-columns:14px 1fr;gap:10px}
+.pontos li::before{content:"";width:6px;height:6px;border-radius:999px;background:var(--accent);margin-top:8px}
+
+/* 02 — PROJETOS */
+#projetos,#arquitetura{flex-direction:column;gap:clamp(36px,5vh,60px)}
+#projetos .cabeca,#arquitetura .cabeca{display:flex;flex-wrap:wrap;gap:40px clamp(40px,6vw,120px)}
+#projetos .cabeca .rotulo,#arquitetura .cabeca .rotulo{flex:0 0 200px}
+#projetos .cabeca > div:last-child,#arquitetura .cabeca > div:last-child{flex:1 1 520px;max-width:740px;display:flex;flex-direction:column;gap:18px}
+
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.grade{grid-template-columns:1fr}}
+.proj{display:flex;flex-direction:column;gap:24px;justify-content:space-between;transition:border-color 200ms var(--ease)}
+.proj:hover{border-color:var(--border2)}
+.proj .cab{display:flex;justify-content:space-between;gap:12px}
+.proj h3{font-size:26px;line-height:1.05;letter-spacing:-.03em;margin-bottom:10px}
+.proj .tipo{font-size:14px;line-height:1.5;color:var(--text);font-weight:700;margin-bottom:10px}
+.proj p{font-size:14px;line-height:1.6;color:var(--text3)}
+.proj .pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;font-size:12px;line-height:1.5;color:var(--text3);border-top:1px solid var(--border);padding-top:14px}
+.proj .pe .so-dir{margin-left:auto}
+.btn-demo{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent-text);font-size:12px;font-weight:700;cursor:pointer;transition:background 180ms var(--ease),color 180ms var(--ease)}
+.btn-demo:hover{background:var(--accent);color:#111111}
+.em-breve{font-family:var(--mono);font-size:11px;color:var(--text3)}
+
+.proj-shield{border-color:var(--border2);grid-column:1 / -1}
+.niveis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+@media (max-width:860px){.niveis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.niveis{grid-template-columns:1fr}}
+.niveis li{border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.5;color:var(--text2);background:var(--bg)}
+.niveis li b{font-size:14px;color:var(--text)}
+.niveis li.topo-nivel{border-color:var(--accent)}
+.niveis li.topo-nivel .rotulo{color:var(--accent-text)}
+
+/* 03 — ARQUITETURA (MAPAS SEPARADOS) */
+.arq-bloco{display:flex;flex-direction:column;gap:16px}
+.arq-subtitulo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.arq-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.arq-card{display:flex;flex-direction:column;justify-content:space-between;gap:20px;transition:border-color 200ms var(--ease)}
+.arq-card:hover{border-color:var(--border2)}
+.arq-card .topo{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.arq-tag{font-family:var(--mono);font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--border);color:var(--text2);background:var(--bg)}
+.arq-card h3{font-size:21px;line-height:1.2;margin-bottom:8px}
+.arq-card p{font-size:14px;line-height:1.6;color:var(--text3)}
+.arq-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border-top:1px solid var(--border);padding-top:14px}
+.arq-link{font-family:var(--mono);font-size:12px;color:var(--text3);transition:color 180ms var(--ease)}
+.arq-link:hover{color:var(--text)}
+.arq-divisor{border:0;border-top:1px dashed var(--border2);margin:8px 0}
+.arq-mkt-card{max-width:680px;border-color:var(--border2)}
+
+/* FAIXA CONTRASTE */
+.claro{background:#F5F5F7;color:#111111;padding:clamp(104px,16vh,200px) var(--pad);display:flex;flex-direction:column;gap:clamp(24px,4.5vh,44px)}
+.claro .rotulo{color:#4B5563}
+.claro h2{max-width:1180px;font-size:clamp(32px,5.4vw,84px);font-weight:700;line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
+.claro h2 span{color:#6B7280}
+
+/* 04 — EXPERIÊNCIA */
+.col-esq{flex:0 0 200px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.tempo{display:flex;flex-direction:column}
+.tempo li{display:grid;grid-template-columns:1fr;gap:8px 32px;padding:28px 0;border-top:1px solid var(--border)}
+.tempo li:last-child{border-bottom:1px solid var(--border)}
+.tempo .quando{font-variant-numeric:tabular-nums}
+.tempo h3{margin-bottom:4px}
+.tempo .cargo{font-size:14px;font-weight:700;color:var(--text2);margin-bottom:10px}
+.tempo p{font-size:15px;line-height:1.65;color:var(--text3);text-wrap:pretty}
+.exp-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.exp-tags span{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text2)}
+.exp-atalho{margin-top:14px}
+@media (min-width:700px){.tempo li{grid-template-columns:160px 1fr}.tempo .quando{padding-top:6px}}
+
+/* 05 — STACK */
+.stack{display:flex;flex-direction:column}
+.stack > div{display:grid;grid-template-columns:1fr;gap:6px 32px;padding:18px 0;border-top:1px solid var(--border)}
+.stack > div:last-child{border-bottom:1px solid var(--border)}
+.stack dd{font-size:15px;line-height:1.65;color:var(--text2)}
+.stack .destaque-seg dt{color:var(--accent-text)}
+.stack .destaque-seg dd{color:var(--text)}
+@media (min-width:700px){.stack > div{grid-template-columns:175px 1fr}.stack dt{padding-top:5px}}
+
+/* 06 — APRENDENDO */
+.aprendizado-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.aprendizado-card{display:flex;flex-direction:column;gap:10px}
+.aprendizado-card h3{font-size:18px;line-height:1.3}
+.aprendizado-card p{font-size:14px;line-height:1.55;color:var(--text3)}
+.graduacao{display:flex;flex-direction:column;gap:14px}
+
+/* 07 — CONTATO */
+#contato{flex-direction:column;gap:clamp(64px,10vh,112px);padding-bottom:clamp(32px,5vh,48px)}
+#contato .linha{display:flex;flex-wrap:wrap;gap:40px clamp(40px,6vw,120px)}
+#contato .linha .rotulo{flex:0 0 200px}
+#contato .linha > div:last-child{flex:1 1 520px;min-width:0;max-width:760px;display:flex;flex-direction:column;gap:clamp(24px,3.5vw,38px)}
+.chamada{font-size:clamp(24px,3vw,40px);font-weight:700;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+.chamada span{color:var(--text3)}
+.contatos{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.contatos a:not(.botao){font-size:14px;color:var(--text2);transition:color 200ms var(--ease);overflow-wrap:anywhere}
+.contatos a:not(.botao):hover{color:var(--text)}
+.copy-feedback{font-family:var(--mono);font-size:12px;color:var(--accent-text);min-height:1em}
+.rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding-top:24px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)}
+.rodape .marca{font-size:28px;color:var(--text)}
+
+/* MODAIS (VÍDEO E MAPAS) */
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,28px);background:rgba(10,10,12,.86);backdrop-filter:blur(8px)}
+.modal.aberto{display:flex}
+.modal-box{width:min(960px,100%);background:var(--surface);border:1px solid var(--border2);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.modal-box.modal-mapa{width:min(1440px,100%);height:min(90vh,920px)}
+.modal-cab{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg)}
+.modal-tit{display:flex;flex-direction:column;gap:4px;min-width:0}
+.modal-tit strong{font-size:15px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-tit span{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.modal-acoes{display:flex;align-items:center;gap:10px;shrink:0}
+.modal-fechar{width:36px;height:36px;border-radius:10px;border:1px solid var(--border2);background:transparent;color:var(--text);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.modal-fechar:hover{border-color:var(--text2);background:var(--surface)}
+.video-stage{position:relative;width:100%;padding-bottom:56.25%;background:#000}
+.video-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mapa-stage{flex:1;min-height:0;background:#060a12}
+.mapa-stage iframe{width:100%;height:100%;border:0;display:block}
+
+/* IMPRESSÃO A4 */
+@media print{
+  :root{color-scheme:light;--bg:#FFFFFF;--surface:#FFFFFF;--surface2:#F5F5F7;--border:#D1D5DB;--border2:#9CA3AF;--text:#111111;--text2:#374151;--text3:#4B5563;--accent:#111111;--accent-text:#111111}
+  .topbar,.hero .acoes,.btn-demo,.arq-acoes,.defesa-rodape,.exp-atalho,#btn-print,#btn-copy-email,.modal{display:none!important}
+  .secao{padding:24px 0;gap:16px}
+  .claro{padding:24px 0;background:#FFFFFF}
+  .cartao{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="marca" href="#inicio" aria-label="damaceno.dev, início">damaceno<span>.</span>dev</a>
+    <nav aria-label="Principal">
+      <a href="#seguranca">Segurança</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#arquitetura">Arquitetura</a>
+      <a href="#experiencia">Experiência</a>
+      <a href="#stack">Stack</a>
+      <a href="#aprendendo">Aprendendo</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </div>
+</div>
+
+<section class="hero" id="inicio">
+  <div class="hero-miolo">
+    <div class="hero-texto">
+      <span class="barra" aria-hidden="true"></span>
+      <h1>Gilliard Damaceno</h1>
+      <p class="lead">Faço o produto, a API, o app e o servidor onde tudo roda. E audito o código antes de ele chegar em produção, o meu e o dos outros.</p>
+      <div class="acoes">
+        <a class="botao botao-destaque" href="#seguranca">Ver segurança</a>
+        <a class="botao" href="#projetos">Ver projetos</a>
+        <a class="botao" href="#arquitetura">Ver arquitetura</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-pe rotulo">
+    <span>Desenvolvedor full-stack sênior e líder técnico</span>
+    <span>damaceno.dev</span>
+  </div>
+</section>
+
+<!-- 01 — SEGURANÇA -->
+<section class="secao" id="seguranca">
+  <div class="rotulo" data-reveal>01 — Segurança</div>
+  <div class="corpo">
+    <h2 data-reveal>Defesa ativa do código ao kernel.</h2>
+    <p class="texto" data-reveal>Não trato segurança como checklist depois do deploy. Projeto a arquitetura para resistir e reagir: perímetro fechado, rede interna isolada, código auditado antes de subir e defesa ativa monitorando processos e comportamento em produção.</p>
+
+    <div class="seguranca-grid" data-reveal>
+      <div class="cartao defesa-card">
+        <div class="defesa-topo">
+          <span class="rotulo">Arquitetura de defesa em 4 camadas</span>
+          <span class="dica">Selecione uma camada</span>
+        </div>
+
+        <div class="camadas-tabs" role="group" aria-label="Camadas de defesa">
+          <button type="button" class="camada-btn" data-layer="0" aria-pressed="true">
+            <span class="num">01</span>
+            <span class="nome">Perímetro &amp; Rede</span>
+          </button>
+          <button type="button" class="camada-btn" data-layer="1" aria-pressed="false">
+            <span class="num">02</span>
+            <span class="nome">Código &amp; Aplicação</span>
+          </button>
+          <button type="button" class="camada-btn" data-layer="2" aria-pressed="false">
+            <span class="num">03</span>
+            <span class="nome">Runtime &amp; Detecção</span>
+          </button>
+          <button type="button" class="camada-btn" data-layer="3" aria-pressed="false">
+            <span class="num">04</span>
+            <span class="nome">Contenção Ativa</span>
+          </button>
+        </div>
+
+        <div class="camada-painel" aria-live="polite">
+          <p class="camada-desc" id="layer-desc">Reduzir superfície de ataque antes do primeiro pacote chegar na aplicação. Tráfego público filtrado na borda, acesso administrativo só por malha privada e separação física de papéis por servidor.</p>
+          <div class="camada-tags" id="layer-tags">
+            <span>Cloudflare + WAF</span>
+            <span>Tailscale mesh</span>
+            <span>CSF / nftables</span>
+            <span>VPS isolados (DB / API / Front)</span>
+          </div>
+          <div class="camada-fluxo" id="layer-fluxo">internet -&gt; Cloudflare -&gt; reverse proxy -&gt; rede privada Tailscale -&gt; serviços isolados</div>
+        </div>
+
+        <div class="defesa-rodape">
+          <span class="rotulo">Operação real em 14+ nós</span>
+          <button type="button" class="botao botao-sm botao-destaque" data-open-map="defesa">Abrir simulador Íris Defesa (SOC) ↗</button>
+        </div>
+      </div>
+
+      <div class="seguranca-lateral">
+        <div class="cartao">
+          <div class="rotulo">O que eu construo</div>
+          <ul class="pontos">
+            <li>Defesa ativa em tempo real com correlação entre Falco, CrowdSec, nftables e Cloudflare</li>
+            <li>Isolamento de rede e infraestrutura (Tailscale mesh, VPS separados para banco, API e front)</li>
+            <li>Auditoria de segurança de APIs com validação real de hipóteses, sem falsos positivos</li>
+            <li>Permissionamento multi-tenant, 2FA (TOTP/OTP), criptografia de PII e blind index</li>
+            <li>Pipelines de CI/CD com varredura de segurança antes do merge na branch principal</li>
+          </ul>
+        </div>
+        <div class="cartao">
+          <div class="rotulo">Princípios que eu sigo</div>
+          <ul class="pontos">
+            <li>Defesa em profundidade: se o perímetro falhar, a aplicação e o runtime seguram</li>
+            <li>Identidade e escopo sempre resolvidos no servidor — nunca confiados ao cliente</li>
+            <li>Rota sem permissão explícita nega por padrão; nada fica aberto por esquecimento</li>
+            <li>Contenção cirúrgica e verificável em produção; teste ofensivo só em cópia isolada</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 — PROJETOS -->
+<section class="secao" id="projetos">
+  <div class="cabeca">
+    <div class="rotulo" data-reveal>02 — Projetos</div>
+    <div>
+      <h2 data-reveal>Do modelo de negócio ao deploy.</h2>
+      <p class="texto" data-reveal>Produtos próprios e ferramentas que construí do zero — arquitetura, código, infraestrutura e operação.</p>
+    </div>
+  </div>
+
+  <div class="grade" data-reveal>
+    <article class="cartao proj">
+      <div class="cab rotulo"><span>01</span><span>Produto próprio</span></div>
+      <div>
+        <h3 style="color:var(--log)">00log</h3>
+        <div class="tipo">Marketplace de entregas para cidades médias</div>
+        <p>API central, apps do entregador e da empresa, painel administrativo e dashboard de gestão. Inclui motor de tarifa dinâmica em janela móvel com histérese e cooldown que busca mais entregadores antes de subir o preço.</p>
+      </div>
+      <div class="pe">
+        <span>Node.js, TypeScript, PostgreSQL, Redis, Flutter</span>
+        <button type="button" class="btn-demo" data-demo="00log">▶ Assistir demo</button>
+      </div>
+    </article>
+
+    <article class="cartao proj">
+      <div class="cab rotulo"><span>02</span><span>Produto próprio</span></div>
+      <div>
+        <h3 style="color:var(--accent)">00move</h3>
+        <div class="tipo">Aplicativo de corridas</div>
+        <p>Vertical de mobilidade da 00Labs, construída sobre a base da 00log, com banco de dados, despacho e infraestrutura próprios.</p>
+      </div>
+      <div class="pe">
+        <span>Node.js, TypeScript, PostgreSQL, Flutter</span>
+        <span class="em-breve">Demo em breve</span>
+      </div>
+    </article>
+
+    <article class="cartao proj proj-shield">
+      <div class="cab rotulo"><span>03</span><span>Produto próprio · 00Labs</span></div>
+      <div>
+        <h3>Shield</h3>
+        <div class="tipo">Pentest automatizado para quem programa com IA</div>
+        <p>Conecta ao repositório e audita o código em níveis de profundidade. No nível mais alto, sobe uma cópia isolada do sistema com banco de teste e valida cada hipótese em ambiente real, em vez de só apontar suspeitas.</p>
+        <ol class="niveis">
+          <li><span class="rotulo">Nível 1</span><b>Primeira varredura</b>Falhas típicas de código gerado por IA.</li>
+          <li><span class="rotulo">Nível 2</span><b>Varredura completa</b>Todas as rotas e papéis do sistema.</li>
+          <li><span class="rotulo">Nível 3</span><b>Varredura profunda</b>Falhas sutis de regra de negócio.</li>
+          <li class="topo-nivel"><span class="rotulo">Nível 4</span><b>Validação real</b>Cópia isolada do sistema, cada hipótese testada.</li>
+        </ol>
+      </div>
+      <div class="pe">
+        <span>Node.js, Docker, Auditoria Automatizada</span>
+        <span class="em-breve">Demo em breve</span>
+      </div>
+    </article>
+
+    <article class="cartao proj">
+      <div class="cab rotulo"><span>04</span><span>Ferramenta</span></div>
+      <div>
+        <h3>docs-kit</h3>
+        <div class="tipo">Plugin de documentação de código versionado</div>
+        <p>Gera e mantém a documentação técnica junto do repositório para qualquer assistente de IA ler antes de mexer no código. Fiz porque não encontrei nada igual.</p>
+      </div>
+      <div class="pe">
+        <span>Funciona com qualquer IA</span>
+        <span class="em-breve">Demo em breve</span>
+      </div>
+    </article>
+
+    <article class="cartao proj">
+      <div class="cab rotulo"><span>05</span><span>Automação</span></div>
+      <div>
+        <h3>Agendamento com IA</h3>
+        <div class="tipo">Atendimento e agenda automatizados</div>
+        <p>Assistente que conversa com o cliente, confere a disponibilidade em tempo real e fecha o horário sem intervenção humana.</p>
+      </div>
+      <div class="pe">
+        <button type="button" class="btn-demo so-dir" data-demo="agendamento">▶ Assistir demo</button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 03 — ARQUITETURA (MAPAS SEPARADOS) -->
+<section class="secao" id="arquitetura">
+  <div class="cabeca">
+    <div class="rotulo" data-reveal>03 — Arquitetura</div>
+    <div>
+      <h2 data-reveal>Sistemas vivos, não só slides.</h2>
+      <p class="texto" data-reveal>Mapas interativos das arquiteturas que projeto e opero em produção. Cada simulador abre sob demanda com fluxos passo a passo e inspetor técnico.</p>
+    </div>
+  </div>
+
+  <div class="arq-bloco" data-reveal>
+    <div class="arq-subtitulo">
+      <span class="rotulo">Engenharia, Infraestrutura &amp; Segurança</span>
+      <span class="mono" style="font-size:11px;color:var(--text3)">3 simuladores independentes</span>
+    </div>
+    <div class="arq-grade">
+      <article class="cartao arq-card">
+        <div>
+          <div class="topo" style="margin-bottom:16px">
+            <span class="rotulo">SOC · Runtime</span>
+            <span class="arq-tag">6 camadas</span>
+          </div>
+          <h3>Íris Defesa</h3>
+          <p>Contenção 100% determinística (<span class="mono">SIGSTOP</span> / travas), leitura incremental JSONL, filtros anti-ruído, correlação por host e triagem LLM com guardrails em 14+ nós Tailscale.</p>
+        </div>
+        <div class="arq-acoes">
+          <button type="button" class="botao botao-sm botao-destaque" data-open-map="defesa">Abrir simulador</button>
+          <a class="arq-link" href="mapas/defesa.html" target="_blank" rel="noopener">Nova aba ↗</a>
+        </div>
+      </article>
+
+      <article class="cartao arq-card">
+        <div>
+          <div class="topo" style="margin-bottom:16px">
+            <span class="rotulo">Microsserviços</span>
+            <span class="arq-tag">8 DBs isolados</span>
+          </div>
+          <h3>Visiun API</h3>
+          <p>Extração por Strangler Fig com Reverse Proxy, Payment Hub (Asaas/Revolut), Multas (Beemon), Outbox sem timeout P2028, Redis/BullMQ e sessão viva sub-milissegundo.</p>
+        </div>
+        <div class="arq-acoes">
+          <button type="button" class="botao botao-sm botao-destaque" data-open-map="microservicos">Abrir simulador</button>
+          <a class="arq-link" href="mapas/mapa_microservicos.html" target="_blank" rel="noopener">Nova aba ↗</a>
+        </div>
+      </article>
+
+      <article class="cartao arq-card">
+        <div>
+          <div class="topo" style="margin-bottom:16px">
+            <span class="rotulo">Multi-Agentes</span>
+            <span class="arq-tag">8 etapas</span>
+          </div>
+          <h3>Esteira Autônoma de Dev</h3>
+          <p>Fluxo completo da demanda ao deploy: Atlas → Apolo (@cto) → Bots Orca (Ghost, Pixel, Orbit) → Revisor → QA → Shield → Íris (DevOps) com simulação de retorno de ajustes.</p>
+        </div>
+        <div class="arq-acoes">
+          <button type="button" class="botao botao-sm botao-destaque" data-open-map="dev">Abrir simulador</button>
+          <a class="arq-link" href="mapas/esteira_dev.html" target="_blank" rel="noopener">Nova aba ↗</a>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <hr class="arq-divisor" data-reveal>
+
+  <div class="arq-bloco" data-reveal>
+    <div class="arq-subtitulo">
+      <span class="rotulo">Frente separada · Operação de Marketing</span>
+      <span class="mono" style="font-size:11px;color:var(--text3)">Esteira isolada da engenharia</span>
+    </div>
+    <article class="cartao arq-card arq-mkt-card">
+      <div>
+        <div class="topo" style="margin-bottom:16px">
+          <span class="rotulo">Criativos &amp; Mídia</span>
+          <span class="arq-tag">7 etapas · 74 skills</span>
+        </div>
+        <h3>Esteira Autônoma de Marketing</h3>
+        <p>Operação independente conduzida por Atena (@cmo): briefing e casting → Copy → portão de aprovação e custo → produção Estático / Vídeo UGC → QA da CMO → Central de Mídia → laboratório de performance em loop.</p>
+      </div>
+      <div class="arq-acoes">
+        <button type="button" class="botao botao-sm botao-destaque" data-open-map="mkt">Abrir simulador</button>
+        <a class="arq-link" href="mapas/esteira_mkt.html" target="_blank" rel="noopener">Nova aba ↗</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- FAIXA CONTRASTE -->
+<section class="claro">
+  <div class="rotulo" data-reveal>Como eu trabalho</div>
+  <h2 data-reveal>Construo de ponta a ponta. <span>E depois tento quebrar o que construí.</span></h2>
+</section>
+
+<!-- 04 — EXPERIÊNCIA -->
+<section class="secao" id="experiencia">
+  <div class="col-esq" data-reveal>
+    <div class="rotulo">04 — Experiência</div>
+    <button type="button" class="botao botao-sm" id="btn-print">Imprimir CV</button>
+  </div>
+  <div class="corpo">
+    <h2 data-reveal>Onde eu fiz isso.</h2>
+    <ol class="tempo" data-reveal>
+      <li>
+        <span class="quando rotulo">2024 até hoje</span>
+        <div>
+          <h3>00Labs</h3>
+          <div class="cargo">Fundador e responsável técnico</div>
+          <p>Produtos próprios: 00log, 00move, Shield e docs-kit. Infraestrutura em VPS separados, defesa ativa com Falco/CrowdSec/nftables, CI/CD com GitHub Actions e runners self-hosted, homologação e produção com deploy por branch. Antes disso operei por 24 meses uma plataforma de entregas própria com 20 a 30 entregadores ativos captados organicamente.</p>
+          <div class="exp-tags">
+            <span>00log</span>
+            <span>00move</span>
+            <span>Shield</span>
+            <span>docs-kit</span>
+            <span>Íris Defesa</span>
+          </div>
+        </div>
+      </li>
+
+      <li>
+        <span class="quando rotulo">11/2024 a 12/2026</span>
+        <div>
+          <h3>Informind — prestadora para a LocAgora</h3>
+          <div class="cargo">Desenvolvedor full-stack sênior e líder técnico</div>
+          <p>Liderança técnica do ERP e CRM Visiun usado pela maior locadora de motos do Brasil (~1.200+ franquias, 15 mil+ motos, 17 mil+ contratos). Concluí o ERP, migrei o banco de Supabase para PostgreSQL dedicado, desenhei o permissionamento multi-tenant, executei auditoria de segurança da API, reduzi consumo de memória em produção e conduzi a expansão para Portugal e Espanha. Diretamente para a LocAgora, desenvolvi o aplicativo Flutter publicado na Google Play e App Store, além de criar e implantar o CRM e o sistema financeiro integrados ao ERP Omie.</p>
+          <div class="exp-tags">
+            <span>Plataforma Visiun</span>
+            <span>App LocAgora (iOS/Android)</span>
+            <span>CRM &amp; Financeiro (Omie)</span>
+            <span>Migração PostgreSQL</span>
+            <span>Expansão Portugal &amp; Espanha</span>
+          </div>
+          <div class="exp-atalho">
+            <button type="button" class="botao botao-sm" data-open-map="microservicos">Explorar mapa de microsserviços Visiun ↗</button>
+          </div>
+        </div>
+      </li>
+
+      <li>
+        <span class="quando rotulo">01/2023 a 10/2024</span>
+        <div>
+          <h3>Social Distribuidora</h3>
+          <div class="cargo">Desenvolvedor full-stack</div>
+          <p>Aplicativo B2B de vendas de autopeças com funcionamento offline-first e sincronização de catálogo, sistema WMS usado em escala no gerenciamento dos galpões e reescrita da API legada em PHP no padrão REST do monorepo.</p>
+          <div class="exp-tags">
+            <span>App Força de Vendas B2B</span>
+            <span>Sistema WMS</span>
+            <span>Reescrita API REST</span>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- 05 — STACK -->
+<section class="secao" id="stack">
+  <div class="rotulo" data-reveal>05 — Stack</div>
+  <div class="corpo">
+    <h2 data-reveal>Com o que eu trabalho.</h2>
+    <dl class="stack" data-reveal>
+      <div class="destaque-seg">
+        <dt class="rotulo">Segurança &amp; Defesa</dt>
+        <dd>Falco (runtime), CrowdSec, nftables, CSF firewall, Cloudflare WAF, Tailscale mesh, auditoria de APIs, RBAC multi-tenant, 2FA (TOTP/OTP), criptografia de PII, blind index, hardening de API e Linux</dd>
+      </div>
+      <div>
+        <dt class="rotulo">Backend</dt>
+        <dd>Node.js, TypeScript, NestJS, Fastify, Express, REST, WebSocket (Socket.IO), Prisma, Redis, BullMQ, PHP</dd>
+      </div>
+      <div>
+        <dt class="rotulo">Front e mobile</dt>
+        <dd>React, Next.js, Flutter (Android e iOS), PWA</dd>
+      </div>
+      <div>
+        <dt class="rotulo">Banco de dados</dt>
+        <dd>PostgreSQL (modelagem, tuning, replicação, CTE, materialized views), Supabase, SQL</dd>
+      </div>
+      <div>
+        <dt class="rotulo">Infra &amp; DevOps</dt>
+        <dd>Linux (Ubuntu/AlmaLinux), VPS, Apache e Nginx como proxy reverso, load balancer, PM2, Docker, GitHub Actions (runners self-hosted), Let's Encrypt, AWS, Google Cloud</dd>
+      </div>
+      <div>
+        <dt class="rotulo">Integrações</dt>
+        <dd>Meios de pagamento (Asaas, Revolut), Omie, assinatura digital (PlugSign), emissão fiscal (PlugNotas), consulta de CPF e multas (Beemon), WhatsApp (Baileys, Evolution API, API oficial), Firebase</dd>
+      </div>
+      <div>
+        <dt class="rotulo">Automação &amp; IA</dt>
+        <dd>Agentes self-hosted, orquestração multi-agente, Claude Code, Cursor, Codex, integração com LLMs, n8n</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<!-- 06 — O QUE ESTOU APRENDENDO -->
+<section class="secao" id="aprendendo">
+  <div class="rotulo" data-reveal>06 — Aprendendo</div>
+  <div class="corpo">
+    <h2 data-reveal>O que estou aprendendo.</h2>
+    <div class="aprendizado-grade" data-reveal>
+      <article class="cartao aprendizado-card">
+        <span class="rotulo">01 · Idiomas</span>
+        <h3>Inglês e Espanhol para conversação e técnico</h3>
+        <p>Professor particular (superProf.com.br)</p>
+      </article>
+      <article class="cartao aprendizado-card">
+        <span class="rotulo">02 · Ofensiva &amp; Defesa</span>
+        <h3>Segurança avançada</h3>
+        <p>Hack The Box — Referência internacional</p>
+      </article>
+      <article class="cartao aprendizado-card">
+        <span class="rotulo">03 · Cloud</span>
+        <h3>Certificações AWS</h3>
+        <p>Cantrill — Referência internacional</p>
+      </article>
+      <article class="cartao aprendizado-card">
+        <span class="rotulo">04 · Infra &amp; Containers</span>
+        <h3>Treinamentos variados</h3>
+        <p>LINUXtips — Referência brasileira</p>
+      </article>
+    </div>
+
+    <div class="graduacao" data-reveal>
+      <div class="rotulo">Graduação</div>
+      <dl class="stack">
+        <div>
+          <dt class="rotulo">Ciência de Dados</dt>
+          <dd>Uninter — Conclusão 2029</dd>
+        </div>
+        <div>
+          <dt class="rotulo">Ciências Econômicas</dt>
+          <dd>Uninter — Conclusão 2030</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- 07 — CONTATO -->
+<section class="secao" id="contato">
+  <div class="linha">
+    <div class="rotulo" data-reveal>07 — Contato</div>
+    <div>
+      <p class="chamada" data-reveal>Atendo contratos PJ de desenvolvimento, liderança técnica e auditoria de segurança.<br><span>Me escreve e a gente conversa.</span></p>
+      <div class="contatos" data-reveal>
+        <a class="botao botao-destaque" href="mailto:damaceno02@hotmail.com">Enviar e-mail</a>
+        <button type="button" class="botao" id="btn-copy-email">Copiar e-mail</button>
+        <a href="https://wa.me/5549999214230" target="_blank" rel="noopener">WhatsApp (49) 99921-4230</a>
+        <a href="https://github.com/gilliardd" target="_blank" rel="noopener">github.com/gilliardd</a>
+        <a href="https://www.linkedin.com/in/gilliard-damaceno-5449b41b8/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <div class="copy-feedback" id="copy-feedback" aria-live="polite"></div>
+    </div>
+  </div>
+  <footer class="rodape">
+    <span class="marca">damaceno<span>.</span>dev</span>
+    <span>© 2026 Gilliard Damaceno</span>
+  </footer>
+</section>
+
+<!-- MODAL DE VÍDEO (ASSISTIR DEMO) -->
+<div class="modal" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title">
+  <div class="modal-box">
+    <div class="modal-cab">
+      <div class="modal-tit">
+        <strong id="video-modal-title">Demonstração</strong>
+        <span id="video-modal-sub"></span>
+      </div>
+      <div class="modal-acoes">
+        <a class="botao botao-sm" id="video-modal-yt" href="#" target="_blank" rel="noopener">YouTube ↗</a>
+        <button type="button" class="modal-fechar" id="video-modal-close" aria-label="Fechar vídeo">×</button>
+      </div>
+    </div>
+    <div class="video-stage" id="video-stage"></div>
+  </div>
+</div>
+
+<!-- MODAL DE MAPAS DE ARQUITETURA (IFRAME ISOLADO) -->
+<div class="modal" id="map-modal" role="dialog" aria-modal="true" aria-labelledby="map-modal-title">
+  <div class="modal-box modal-mapa">
+    <div class="modal-cab">
+      <div class="modal-tit">
+        <strong id="map-modal-title">Arquitetura</strong>
+        <span id="map-modal-sub"></span>
+      </div>
+      <div class="modal-acoes">
+        <a class="botao botao-sm" id="map-modal-ext" href="#" target="_blank" rel="noopener">Abrir em nova aba ↗</a>
+        <button type="button" class="modal-fechar" id="map-modal-close" aria-label="Fechar simulador">×</button>
+      </div>
+    </div>
+    <div class="mapa-stage" id="map-stage"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* 1. CAMADAS DE SEGURANÇA */
+  var LAYERS = [
+    {
+      desc: 'Reduzir superfície de ataque antes do primeiro pacote chegar na aplicação. Tráfego público filtrado na borda, acesso administrativo só por malha privada e separação física de papéis por servidor.',
+      tags: ['Cloudflare + WAF', 'Tailscale mesh', 'CSF / nftables', 'VPS isolados (DB / API / Front)'],
+      fluxo: 'internet -> Cloudflare -> reverse proxy -> rede privada Tailscale -> serviços isolados'
+    },
+    {
+      desc: 'Autorização resolvida no servidor em todas as rotas. Escopo multi-tenant extraído da sessão, dados sensíveis cifrados com blind index para busca e varredura automatizada antes do merge.',
+      tags: ['RBAC multi-tenant', '2FA (TOTP / OTP)', 'Criptografia PII + blind index', 'Auditoria CI/CD'],
+      fluxo: 'requisição -> JWT + escopo na sessão -> validação de rota -> query filtrada no tenant'
+    },
+    {
+      desc: 'Visibilidade contínua do que roda em produção. Syscalls e processos observados em tempo real pelo Falco, alertas de borda no CrowdSec e leitura incremental de trilhas JSONL sem ruído.',
+      tags: ['Falco (kernel/runtime)', 'CrowdSec', 'Leitura delta JSONL', 'Correlação por host'],
+      fluxo: 'syscall anômala -> Falco -> runtime.jsonl + audit.jsonl -> correlação incremental'
+    },
+    {
+      desc: 'Reagir em segundos sem derrubar a operação às cegas. Bloqueio imediato da origem em nftables/Cloudflare, suspensão controlada de processo suspeito (SIGSTOP) para perícia e alertas correlacionados.',
+      tags: ['Bloqueio nftables / Cloudflare', 'SIGSTOP pericial', 'Resposta determinística', 'Triagem com guardrails'],
+      fluxo: 'evento confirmado -> banimento de borda + SIGSTOP no processo -> coleta forense -> alerta ao operador'
+    }
+  ];
+
+  var layerBtns = document.querySelectorAll('.camada-btn');
+  var layerDesc = document.getElementById('layer-desc');
+  var layerTags = document.getElementById('layer-tags');
+  var layerFluxo = document.getElementById('layer-fluxo');
+
+  function setLayer(idx){
+    var item = LAYERS[idx];
+    if(!item || !layerDesc || !layerTags || !layerFluxo) return;
+    layerBtns.forEach(function(b, i){ b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
+    layerDesc.textContent = item.desc;
+    layerTags.innerHTML = item.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('');
+    layerFluxo.textContent = item.fluxo;
+  }
+
+  layerBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      setLayer(parseInt(btn.getAttribute('data-layer'), 10) || 0);
+    });
+  });
+
+  /* 2. MODAL DE VÍDEO (PROJETOS) */
+  var DEMOS = {
+    '00log': {
+      title: '00log — Marketplace de entregas',
+      sub: 'Node.js · TypeScript · PostgreSQL · Redis · Flutter',
+      youtubeId: 'T_Q0_88a7HI'
+    },
+    'agendamento': {
+      title: 'Agendamento com IA',
+      sub: 'Atendimento e agenda automatizados',
+      youtubeId: 'D1k-T8e9dyk'
+    }
+  };
+
+  var vModal = document.getElementById('video-modal');
+  var vTitle = document.getElementById('video-modal-title');
+  var vSub = document.getElementById('video-modal-sub');
+  var vYt = document.getElementById('video-modal-yt');
+  var vStage = document.getElementById('video-stage');
+  var vClose = document.getElementById('video-modal-close');
+
+  function openVideo(key){
+    var d = DEMOS[key];
+    if(!d || !vModal) return;
+    vTitle.textContent = d.title;
+    vSub.textContent = d.sub || '';
+    vSub.style.display = d.sub ? '' : 'none';
+    vYt.href = 'https://youtu.be/' + d.youtubeId;
+    vStage.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + d.youtubeId + '?autoplay=1&rel=0" title="' + d.title + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+    vModal.classList.add('aberto');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeVideo(){
+    if(!vModal) return;
+    vModal.classList.remove('aberto');
+    vStage.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-demo]').forEach(function(btn){
+    btn.addEventListener('click', function(){ openVideo(btn.getAttribute('data-demo')); });
+  });
+  if(vClose) vClose.addEventListener('click', closeVideo);
+  if(vModal) vModal.addEventListener('click', function(e){ if(e.target === vModal) closeVideo(); });
+
+  /* 3. MODAL DE MAPAS SEPARADOS (IFRAME) */
+  var MAPS = {
+    defesa: {
+      title: 'Íris Defesa — Arquitetura SOC',
+      sub: 'mapas/defesa.html',
+      url: 'mapas/defesa.html'
+    },
+    microservicos: {
+      title: 'Visiun API — Mapa de Microsserviços',
+      sub: 'mapas/mapa_microservicos.html',
+      url: 'mapas/mapa_microservicos.html'
+    },
+    dev: {
+      title: 'Esteira Autônoma de Dev · 00Labs',
+      sub: 'mapas/esteira_dev.html',
+      url: 'mapas/esteira_dev.html'
+    },
+    mkt: {
+      title: 'Esteira Autônoma de Marketing · 00Labs',
+      sub: 'mapas/esteira_mkt.html',
+      url: 'mapas/esteira_mkt.html'
+    }
+  };
+
+  var mModal = document.getElementById('map-modal');
+  var mTitle = document.getElementById('map-modal-title');
+  var mSub = document.getElementById('map-modal-sub');
+  var mExt = document.getElementById('map-modal-ext');
+  var mStage = document.getElementById('map-stage');
+  var mClose = document.getElementById('map-modal-close');
+
+  function openMap(key){
+    var m = MAPS[key];
+    if(!m || !mModal) return;
+    mTitle.textContent = m.title;
+    mSub.textContent = m.sub;
+    mExt.href = m.url;
+    mStage.innerHTML = '<iframe src="' + m.url + '" title="' + m.title + '" loading="eager"></iframe>';
+    mModal.classList.add('aberto');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMap(){
+    if(!mModal) return;
+    mModal.classList.remove('aberto');
+    mStage.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-open-map]').forEach(function(btn){
+    btn.addEventListener('click', function(){ openMap(btn.getAttribute('data-open-map')); });
+  });
+  if(mClose) mClose.addEventListener('click', closeMap);
+  if(mModal) mModal.addEventListener('click', function(e){ if(e.target === mModal) closeMap(); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      closeVideo();
+      closeMap();
+    }
+  });
+
+  /* 4. COPIAR E-MAIL & IMPRIMIR CV */
+  var btnCopy = document.getElementById('btn-copy-email');
+  var copyFb = document.getElementById('copy-feedback');
+  if(btnCopy){
+    btnCopy.addEventListener('click', function(){
+      var email = 'damaceno02@hotmail.com';
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(email).then(function(){
+          if(copyFb) copyFb.textContent = 'E-mail copiado: ' + email;
+          setTimeout(function(){ if(copyFb) copyFb.textContent = ''; }, 3000);
+        });
+      } else if(copyFb){
+        copyFb.textContent = email;
+      }
+    });
+  }
+
+  var btnPrint = document.getElementById('btn-print');
+  if(btnPrint){
+    btnPrint.addEventListener('click', function(){ window.print(); });
+  }
+
+  /* 5. TOPBAR SCROLL & SCROLL-SPY */
+  var topbar = document.getElementById('topbar');
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.topbar nav a'));
+  var sections = navLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+
+  function onScroll(){
+    if(topbar) topbar.classList.toggle('scrolled', window.scrollY > 12);
+    var pos = window.scrollY + 140;
+    var current = null;
+    sections.forEach(function(sec){ if(sec.offsetTop <= pos) current = sec.id; });
+    navLinks.forEach(function(a){
+      a.classList.toggle('ativo', current && a.getAttribute('href') === '#' + current);
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  /* 6. REVEAL SUAVE */
+  if('IntersectionObserver' in window && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'none';
+        io.unobserve(e.target);
+      });
+    }, {threshold: .06});
+    document.querySelectorAll('[data-reveal]').forEach(function(el){
+      if(el.getBoundingClientRect().top < window.innerHeight * .92) return;
+      el.style.transition = 'opacity 420ms cubic-bezier(.2,0,0,1), transform 420ms cubic-bezier(.2,0,0,1)';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(8px)';
+      io.observe(el);
+    });
+  }
+})();
+</script>
+</body>
+</html>
