@@ -2233,6 +2233,24 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
   });
 })();
 </script>
+  <!-- celular:inicio -->
+  <style>
+    /* ==================== CELULAR ====================
+       O diagrama fica em tamanho legível dentro de uma janela que rola nos dois sentidos e acompanha
+       sozinha o nó do passo atual (script no fim do arquivo). Os controles viram faixas de uma linha. */
+    @media (max-width: 720px) {
+      .control-deck { padding: 12px; border-radius: 20px; gap: 8px; }
+      .control-row-inline { flex-direction: column; align-items: stretch; }
+      .chip-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .chip-strip::-webkit-scrollbar { display: none; }
+      .chip-strip > * { flex: none; }
+      .diagram-shell { padding: 10px 8px; border-radius: 24px; gap: 8px; }
+      .svg-frame { height: min(58vh, 480px); overflow: auto; border-radius: 16px; }
+      .arch-svg { width: 660px; max-width: none; margin: 0; }
+      .scenario-bar { padding: 12px 14px; border-radius: 18px; }
+    }
+  </style>
+  <!-- celular:fim -->
 </head>
 <body>
   <div class="widget-container">
@@ -4032,5 +4050,52 @@ if(document.readyState==='loading'){
 }
 window.addEventListener('load',function(){all();setTimeout(all,250);setTimeout(all,800);});
 })();</script>
+  <!-- celular:inicio -->
+  <script>
+    // ==================== CELULAR: A JANELA DO DIAGRAMA ACOMPANHA O PASSO ATUAL ====================
+    (function () {
+      var mq = window.matchMedia('(max-width: 720px)');
+      var frame = document.getElementById('diagram-zone');
+      var svg = document.getElementById('arch-svg');
+      if (!frame || !svg) return;
+
+      var lastTouch = 0;
+      ['touchstart', 'wheel'].forEach(function (evt) {
+        frame.addEventListener(evt, function () { lastTouch = Date.now(); }, { passive: true });
+      });
+
+      function center(el) {
+        var f = frame.getBoundingClientRect();
+        var r = el.getBoundingClientRect();
+        frame.scrollTo({
+          left: frame.scrollLeft + r.left - f.left - (f.width - r.width) / 2,
+          top: frame.scrollTop + r.top - f.top - (f.height - r.height) / 2,
+          behavior: 'smooth'
+        });
+      }
+
+      // O nó do passo atual ganha a classe is-processing: quando ele muda, a janela vai até ele,
+      // a não ser que a pessoa tenha acabado de arrastar o diagrama
+      var last = null;
+      var pending = 0;
+      function follow() {
+        var el = mq.matches ? svg.querySelector('.is-processing') : null;
+        if (!el) { last = null; return; }
+        if (el === last) return;
+        last = el;
+        if (Date.now() - lastTouch >= 5000) center(el);
+      }
+      new MutationObserver(function () {
+        cancelAnimationFrame(pending);
+        pending = requestAnimationFrame(follow);
+      }).observe(svg, { subtree: true, attributes: true, attributeFilter: ['class'] });
+
+      // Abre com o topo do diagrama centralizado na horizontal
+      window.addEventListener('load', function () {
+        if (mq.matches) frame.scrollLeft = (svg.getBoundingClientRect().width - frame.clientWidth) / 2;
+      });
+    })();
+  </script>
+  <!-- celular:fim -->
 </body>
 </html>

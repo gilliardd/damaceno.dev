@@ -130,6 +130,51 @@
       opacity: 0.2;
     }
   </style>
+  <!-- celular:inicio -->
+  <style>
+    /* ==================== CELULAR ====================
+       Só a barra de passos fica presa no topo, a página acompanha o nó ativo e o inspetor vira uma
+       gaveta no rodapé: toque para abrir (script no fim do arquivo). */
+    @media (max-width: 767px) {
+      body { padding-bottom: 76px; }
+      header.sticky > div { padding: 8px 12px; }
+      header.sticky h1 { font-size: 14px; }
+      header.sticky h1 > span, header.sticky h1 ~ span, header.sticky h1 + span { display: none; }
+      header.sticky .h-11.w-11 { height: 32px; width: 32px; }
+      header.sticky .h-11.w-11 svg { height: 18px; width: 18px; }
+      header.sticky p.text-slate-400 { display: none; }
+      #scenario-buttons { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+      #scenario-buttons::-webkit-scrollbar { display: none; }
+      #scenario-buttons > * { flex: none; }
+      /* Barra de passos: botões e contador na primeira linha, legenda inteira embaixo. A altura mínima
+         da legenda evita que a página pule quando o texto muda de tamanho. */
+      header.sticky .m-barra { margin-top: 8px; padding: 8px 10px; gap: 6px 8px; flex-direction: row; flex-wrap: wrap; align-items: center; }
+      header.sticky .m-barra > div:nth-child(2) { display: contents; }
+      #step-badge { margin-left: auto; }
+      #step-dots { display: none; }
+      #step-caption { flex: 1 1 100%; line-height: 1.35; min-height: 4.05em; }
+      main { padding: 12px 10px; overflow-x: clip; }
+      /* caminhos e comandos longos quebram em vez de alargar a página */
+      [data-node] code, [data-node] h3, [data-node] p { overflow-wrap: anywhere; }
+      [data-node] > div { min-width: 0; }
+    }
+    @media (max-width: 360px) {
+      #step-caption { min-height: 5.4em; }
+    }
+    @media (max-width: 767px) {
+
+      .m-gaveta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; }
+      .m-gaveta > div { position: static; max-height: 64px; overflow: hidden; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; border-bottom: 0; background: #0b1120; box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.55); transition: max-height 240ms ease; }
+      .m-gaveta.aberta > div { max-height: 72vh; overflow-y: auto; }
+      .m-gaveta-topo { cursor: pointer; margin-bottom: 12px; gap: 10px; }
+      .m-gaveta-topo > div { min-width: 0; }
+      .m-gaveta:not(.aberta) #insp-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; font-size: 14px; }
+      .m-gaveta-topo > span { flex: none; }
+      .m-gaveta-topo > span::after { content: " \25B4"; }
+      .m-gaveta.aberta .m-gaveta-topo > span::after { content: " \25BE"; }
+    }
+  </style>
+  <!-- celular:fim -->
 </head>
 <body class="min-h-screen font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
 
@@ -1183,5 +1228,89 @@
     applyStep();
     restartTimer();
   </script>
+  <!-- celular:inicio -->
+  <script>
+    // ==================== CELULAR: BARRA DE PASSOS FIXA, PÁGINA ACOMPANHA O NÓ ATIVO, INSPETOR EM GAVETA ====================
+    (function () {
+      var mq = window.matchMedia('(max-width: 767px)');
+      var header = document.querySelector('header.sticky');
+      var btnPrev = document.getElementById('btn-prev');
+      var playBtn = document.getElementById('btn-play');
+      var bar = btnPrev && btnPrev.parentElement.parentElement;
+      var aside = document.querySelector('aside');
+      var title = document.getElementById('insp-title');
+      var top = title && title.parentElement.parentElement;
+      var pipeline = document.getElementById('pipeline-container');
+      if (!header || !bar || !aside || !top || !pipeline || !playBtn) return;
+
+      bar.classList.add('m-barra');
+      aside.classList.add('m-gaveta');
+      top.classList.add('m-gaveta-topo');
+
+      // O cabeçalho sobe até sobrar só a barra de passos presa no topo; o topo do inspetor só é
+      // um botão (abre e fecha a gaveta) no celular
+      function layout() {
+        header.style.top = mq.matches ? -(bar.offsetTop - 8) + 'px' : '';
+        if (mq.matches) {
+          top.setAttribute('role', 'button');
+          top.setAttribute('tabindex', '0');
+          top.setAttribute('aria-expanded', String(aside.classList.contains('aberta')));
+        } else {
+          ['role', 'tabindex', 'aria-expanded'].forEach(function (attr) { top.removeAttribute(attr); });
+        }
+      }
+      layout();
+      window.addEventListener('load', layout);
+      window.addEventListener('resize', layout);
+      if (window.ResizeObserver) new ResizeObserver(layout).observe(header);
+
+      // Gaveta do inspetor: abrir pausa a animação para dar tempo de ler; fechar retoma
+      var pausedBySheet = false;
+      function setOpen(open) {
+        if (open === aside.classList.contains('aberta')) return;
+        aside.classList.toggle('aberta', open);
+        top.setAttribute('aria-expanded', String(open));
+        if (open && isPlaying) { pausedBySheet = true; playBtn.click(); }
+        else if (!open && pausedBySheet) { pausedBySheet = false; if (!isPlaying) playBtn.click(); }
+      }
+      top.addEventListener('click', function () { if (mq.matches) setOpen(!aside.classList.contains('aberta')); });
+      top.addEventListener('keydown', function (e) {
+        if (mq.matches && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen(!aside.classList.contains('aberta')); }
+      });
+      document.querySelectorAll('[data-node]').forEach(function (el) {
+        el.addEventListener('click', function () { if (mq.matches) setOpen(true); });
+      });
+
+      // A página rola até o nó ativo a cada passo. Não mexe se a pessoa acabou de rolar por conta
+      // própria, a não ser que o passo tenha vindo de um toque nos controles.
+      var lastTouch = 0;
+      var forced = false;
+      ['touchstart', 'wheel'].forEach(function (evt) {
+        window.addEventListener(evt, function () { lastTouch = Date.now(); }, { passive: true });
+      });
+      header.addEventListener('click', function (e) { if (e.target.closest('button')) forced = true; }, true);
+
+      var pending = 0;
+      function follow() {
+        var wasForced = forced;
+        forced = false;
+        if (!mq.matches || aside.classList.contains('aberta')) return;
+        var el = pipeline.querySelector('[data-node][class*="node-active"]');
+        if (!el) return;
+        if (!wasForced && Date.now() - lastTouch < 6000) return;
+        var areaTop = header.getBoundingClientRect().bottom;
+        var areaBottom = aside.getBoundingClientRect().top;
+        var r = el.getBoundingClientRect();
+        if (r.top >= areaTop + 8 && r.bottom <= areaBottom - 8) return;
+        var gap = Math.max(12, (areaBottom - areaTop - r.height) / 2);
+        window.scrollTo({ top: Math.max(0, window.scrollY + r.top - areaTop - gap), behavior: 'smooth' });
+      }
+      new MutationObserver(function () {
+        cancelAnimationFrame(pending);
+        pending = requestAnimationFrame(follow);
+      }).observe(pipeline, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    })();
+  </script>
+  <!-- celular:fim -->
 </body>
 </html>

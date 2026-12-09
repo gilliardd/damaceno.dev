@@ -410,6 +410,37 @@
     ::-webkit-scrollbar-track { background: #0A0D16; }
     ::-webkit-scrollbar-thumb { background: #26304B; border-radius: 999px; }
   </style>
+  <!-- celular:inicio -->
+  <style>
+    /* ==================== CELULAR ====================
+       O diagrama continua em tamanho legível, com rolagem lateral, e acompanha sozinho o nó ativo
+       (script no fim do arquivo). Cabeçalho e filtros ficam compactos para o diagrama e o inspetor
+       aparecerem na mesma tela. */
+    @media (max-width: 720px) {
+      .topbar-inner { padding: 8px 12px; gap: 8px; }
+      .brand { flex: 1 1 100%; max-width: calc(100% - 132px); min-width: 0; gap: 8px; }
+      .brand > div:last-child { min-width: 0; }
+      .brand-mark { width: 28px; height: 28px; border-radius: 8px; font-size: 11px; flex: none; }
+      .brand-title { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .brand-sub { display: none; }
+      .controls { display: contents; }
+      .speed-group { order: 1; flex: none; margin-left: auto; }
+      .speed-btn { padding: 5px 7px; }
+      .ctrl-btn { order: 2; flex: 1 1 calc(25% - 6px); justify-content: center; padding: 8px 4px; font-size: 12px; white-space: nowrap; }
+      .main { padding: 12px 10px 24px; gap: 12px; }
+      .timeline-section { padding: 12px; gap: 10px; border-radius: 16px; }
+      .section-title { font-size: 16px; flex-wrap: wrap; row-gap: 4px; }
+      .section-sub { font-size: 11px; line-height: 1.4; }
+      .sim-bar { padding: 8px 10px; gap: 6px; }
+      .sim-group { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+      .sim-group::-webkit-scrollbar { display: none; }
+      .sim-group > * { flex: none; }
+      .svg-stage { min-width: 960px; }
+      .inspector { padding: 12px; gap: 10px; }
+      .insp-col { border-right: none; padding-right: 0; }
+    }
+  </style>
+  <!-- celular:fim -->
 </head>
 <body>
 
@@ -1273,5 +1304,47 @@
       requestAnimationFrame(tick);
     });
   </script>
+  <!-- celular:inicio -->
+  <script>
+    // ==================== CELULAR: O DIAGRAMA ACOMPANHA O NÓ ATIVO ====================
+    (function () {
+      var mq = window.matchMedia('(max-width: 720px)');
+      var lastTouch = 0;
+      document.querySelectorAll('.svg-scroll').forEach(function (box) {
+        ['touchstart', 'wheel'].forEach(function (evt) {
+          box.addEventListener(evt, function () { lastTouch = Date.now(); }, { passive: true });
+        });
+      });
+
+      // Centraliza o nó ativo na área visível; não mexe se a pessoa acabou de arrastar o diagrama
+      function follow(scope, nodes, phases, state) {
+        if (!mq.matches || Date.now() - lastTouch < 5000) return;
+        var svg = document.getElementById('svg-' + scope);
+        var box = svg && svg.parentElement;
+        if (!box || !box.clientWidth) return;
+        var cur = phases[state.phase] || phases[0];
+        var xs = cur.nodes.map(function (id) { return nodes[id] && nodes[id].x; })
+          .filter(function (x) { return typeof x === 'number'; });
+        if (!xs.length) return;
+        var x = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
+        var left = x / svg.viewBox.baseVal.width * svg.getBoundingClientRect().width - box.clientWidth / 2;
+        box.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      }
+
+      var devVisuals = window.updateDevVisuals;
+      var mktVisuals = window.updateMktVisuals;
+      window.updateDevVisuals = function () {
+        var result = devVisuals.apply(this, arguments);
+        follow('dev', DEV_NODES, getDevPhases(), app.dev);
+        return result;
+      };
+      window.updateMktVisuals = function () {
+        var result = mktVisuals.apply(this, arguments);
+        follow('mkt', MKT_NODES, getMktPhases(), app.mkt);
+        return result;
+      };
+    })();
+  </script>
+  <!-- celular:fim -->
 </body>
 </html>
