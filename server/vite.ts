@@ -6,6 +6,7 @@ import fs from "fs";
 import path from "path";
 import { isFileRequest, routeKind, withInlineSettings, withRouteMeta } from "./html";
 import { withSsr } from "./ssr";
+import { langFromPath } from "@shared/i18n";
 
 const viteLogger = createLogger();
 
@@ -55,7 +56,7 @@ export async function setupVite(server: Server, app: Express) {
       );
       const page = await vite.transformIndexHtml(url, template);
       const kind = routeKind(urlPath);
-      const meta = withRouteMeta(page, kind, res.locals.publicSettings);
+      const meta = withRouteMeta(page, kind, res.locals.publicSettings, langFromPath(urlPath));
       const { render } = await vite.ssrLoadModule("/src/entry-server.tsx");
       const rendered = await withSsr(meta.html, urlPath, kind, res.locals.publicSettings, render);
       res.status(meta.status).set({ "Content-Type": "text/html" }).end(withInlineSettings(rendered, res.locals.publicSettings));

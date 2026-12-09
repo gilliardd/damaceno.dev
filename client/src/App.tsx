@@ -14,7 +14,9 @@ function App() {
       <TrackingScripts />
       <Suspense fallback={null}>
         <Switch>
-          <Route path="/" component={Home} />
+          <Route path="/"><Home lang="pt" /></Route>
+          <Route path="/en"><Home lang="en" /></Route>
+          <Route path="/es"><Home lang="es" /></Route>
           <Route path="/login" component={Login} />
           <Route path="/admin" component={Admin} />
           <Route component={NotFound} />

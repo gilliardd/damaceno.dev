@@ -6,6 +6,7 @@ import { createHash } from "crypto";
 import { isFileRequest, routeKind, withInlineSettings, withRouteMeta } from "./html";
 import { loadProductionRender, withSsr } from "./ssr";
 import { MAPAS_CSP } from "./security";
+import { langFromPath } from "@shared/i18n";
 
 const ONE_YEAR = 365 * 24 * 60 * 60;
 const THIRTY_DAYS = 30 * 24 * 60 * 60;
@@ -46,17 +47,18 @@ export function serveStatic(app: Express) {
 
   const sendIndex = async (req: Request, res: Response, urlPath: string) => {
     const kind = routeKind(urlPath);
+    const lang = langFromPath(urlPath);
     const publicSettings = res.locals.publicSettings as Record<string, string> | undefined;
     const accept = String(req.headers["accept-encoding"] || "");
     const encoding = /\bbr\b/.test(accept) ? "br" : /\bgzip\b/.test(accept) ? "gzip" : "identity";
     // mudou algo no painel, muda a versão em cache
     const settingsHash = publicSettings ? createHash("md5").update(JSON.stringify(publicSettings)).digest("hex") : "";
-    // o tipo da rota (não o caminho) entra na chave: URLs inexistentes dividem a mesma versão 404
-    const key = `${kind}|${encoding}|${settingsHash}`;
+    // o tipo da rota e o idioma (não o caminho) entram na chave: URLs inexistentes dividem a mesma versão 404
+    const key = `${kind}|${lang}|${encoding}|${settingsHash}`;
     let entry = htmlCache.get(key);
     if (!entry) {
       if (htmlCache.size > 50) htmlCache.clear(); // configurações mudaram muitas vezes: solta as versões antigas
-      const meta = withRouteMeta(indexHtml, kind, publicSettings);
+      const meta = withRouteMeta(indexHtml, kind, publicSettings, lang);
       const rendered = await withSsr(meta.html, urlPath, kind, publicSettings, await loadProductionRender());
       const html = Buffer.from(withInlineSettings(rendered, publicSettings));
       const body =

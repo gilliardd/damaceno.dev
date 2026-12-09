@@ -273,3 +273,20 @@ ul,ol{padding:0;list-style:none}
 /* PÁGINA 404 */
 .nao-encontrada{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:24px;padding:var(--pad)}
 .nao-encontrada h1{font-size:clamp(32px,6vw,64px);font-weight:700;line-height:1.1;letter-spacing:-.02em}
+
+/* Seletor de idioma no cabeçalho (bandeiras). Com espaço, fica à direita do menu; abaixo de 1010px
+   (onde marca + menu + bandeiras não cabem numa linha) fica na linha da marca, com o menu embaixo. */
+.idiomas{display:flex;align-items:center;gap:10px}
+.idiomas a{position:relative;display:block;border-radius:3px;opacity:.45;transition:opacity 200ms var(--ease)}
+.idiomas a::before{content:"";position:absolute;inset:-12px -5px}
+.idiomas a:hover{opacity:.85}
+.idiomas a[aria-current]{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--accent)}
+.idiomas svg{display:block;width:22px;height:15px;border-radius:3px}
+.idiomas{flex:none}
+@media (min-width:1010px){
+  .topbar-in{flex-wrap:nowrap}
+  .topbar nav{margin-left:auto;justify-content:flex-end}
+  /* o menu em espanhol é o mais largo: espaço um pouco menor entre os itens para caber numa linha */
+  :lang(es) .topbar nav{column-gap:clamp(14px,1.9vw,28px)}
+}
+@media (max-width:1009px){.idiomas{order:1}.topbar nav{order:2}}

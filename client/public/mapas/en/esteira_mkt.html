@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous Marketing Pipeline · 00labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A0D16;
+      --surface: #131826;
+      --surface-2: #192033;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-hi: rgba(148, 163, 184, 0.30);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --dim: #64748B;
+      --purple: #874EE8;
+      --cyan: #22D3EE;
+      --green: #22D35E;
+      --magenta: #EC4899;
+      --amber: #F59E0B;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-brand: 'Comfortaa', var(--font-sans);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(135, 78, 232, 0.12), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.10), transparent 36%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ==================== TOPBAR ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 13, 22, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-family: var(--font-brand);
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      box-shadow: 0 6px 20px -4px rgba(135, 78, 232, 0.5);
+    }
+
+    .brand-title { font-weight: 800; font-size: 14px; letter-spacing: 0.01em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .tabs, .controls, .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: #1E253B;
+      color: #fff;
+      border-color: rgba(148, 163, 184, 0.22);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    .ctrl-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .ctrl-btn:hover { background: var(--surface-2); border-color: var(--border-hi); }
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, var(--purple), #6D28D9);
+      border-color: rgba(167, 139, 250, 0.4);
+      color: #fff;
+    }
+    .ctrl-btn.primary:hover { filter: brightness(1.1); }
+
+    .speed-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .speed-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .speed-btn.active { background: #26304B; color: #fff; }
+
+    /* ==================== MAIN ==================== */
+    .main {
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .timeline-section {
+      background: rgba(19, 24, 38, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px 20px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timeline-section.hidden { display: none; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .section-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(10, 13, 22, 0.65);
+      color: var(--muted);
+    }
+
+    .section-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* ==================== SIM BAR ==================== */
+    .sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(10, 13, 22, 0.58);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .sim-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sim-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      margin-right: 4px;
+    }
+
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pill:hover { color: var(--text); border-color: var(--border-hi); }
+    .pill.active-cyan { background: rgba(34, 211, 238, 0.15); border-color: rgba(34, 211, 238, 0.55); color: #A5F3FC; }
+    .pill.active-purple { background: rgba(135, 78, 232, 0.22); border-color: rgba(167, 139, 250, 0.65); color: #EDE9FE; }
+    .pill.active-green { background: rgba(34, 211, 94, 0.18); border-color: rgba(34, 211, 94, 0.6); color: #BBF7D0; }
+    .pill.active-amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.65); color: #FDE68A; }
+    .pill.active-magenta { background: rgba(236, 72, 153, 0.18); border-color: rgba(236, 72, 153, 0.65); color: #FBCFE8; }
+    .pill.active-light { background: #FBFAFD; border-color: #FFFFFF; color: #191128; }
+
+    /* ==================== SVG STAGE ==================== */
+    .svg-scroll {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-radius: 14px;
+      background: rgba(10, 13, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.10);
+      padding: 6px;
+    }
+
+    .svg-stage {
+      width: 100%;
+      min-width: 1060px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* Animated SVG stroke */
+    @keyframes dashMove {
+      to { stroke-dashoffset: -36; }
+    }
+    .track-active {
+      stroke-dasharray: 8 10;
+      animation: dashMove 1.1s linear infinite;
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { opacity: 0.78; stroke-width: 2.5; }
+      50% { opacity: 0.22; stroke-width: 5; }
+    }
+    .node-halo {
+      animation: haloPulse 1.5s ease-in-out infinite;
+    }
+
+    .svg-node {
+      cursor: pointer;
+      transition: opacity 0.22s ease;
+    }
+    .svg-node:hover .node-box {
+      stroke-opacity: 0.9;
+    }
+
+    /* ==================== INSPECTOR BAR ==================== */
+    .inspector {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      background: rgba(10, 13, 22, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+
+    @media (max-width: 960px) {
+      .inspector { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .inspector { grid-template-columns: 1fr; }
+    }
+
+    .insp-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 10px;
+      border-right: 1px solid rgba(148, 163, 184, 0.10);
+    }
+    .insp-col:last-child { border-right: none; padding-right: 0; }
+
+    .insp-k {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+    }
+
+    .insp-v {
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .insp-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .insp-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #CBD5E1;
+    }
+
+    ::-webkit-scrollbar { height: 7px; width: 7px; }
+    ::-webkit-scrollbar-track { background: #0A0D16; }
+    ::-webkit-scrollbar-thumb { background: #26304B; border-radius: 999px; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== BARRA DE NAVEGAÇÃO E CONTROLES ==================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">00</div>
+        <div>
+          <div class="brand-title">00labs · Autonomous Timelines</div>
+          <div class="brand-sub">Autonomous Marketing &amp; Creative Operation</div>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Switch timelines" style="display:none">
+        <button id="tab-dev" class="tab-btn active" onclick="setView('dev')">
+          <span class="dot" style="background:var(--cyan)"></span>Dev Pipeline
+        </button>
+        <button id="tab-mkt" class="tab-btn" onclick="setView('mkt')">
+          <span class="dot" style="background:var(--magenta)"></span>Marketing Pipeline
+        </button>
+        <button id="tab-both" class="tab-btn" onclick="setView('both')">
+          <span class="dot" style="background:var(--purple)"></span>View Both
+        </button>
+      </nav>
+
+      <div class="controls">
+        <button id="btn-play" class="ctrl-btn primary" onclick="togglePlay()">
+          <span id="play-ico">⏸</span><span id="play-txt">Pause</span>
+        </button>
+        <button class="ctrl-btn" onclick="stepBy(-1)" title="Previous Step">◀ Previous</button>
+        <button class="ctrl-btn" onclick="stepBy(1)" title="Next Step">Next ▶</button>
+        <button class="ctrl-btn" onclick="restartAll()" title="Restart">↺ Restart</button>
+        <div class="speed-group" aria-label="Speed">
+          <button class="speed-btn" data-speed="0.75" onclick="setSpeed(0.75)">0.75x</button>
+          <button class="speed-btn active" data-speed="1" onclick="setSpeed(1)">1x</button>
+          <button class="speed-btn" data-speed="2" onclick="setSpeed(2)">2x</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ==================== TIMELINE 1: ESTEIRA DE DEV ==================== -->
+    <section id="sec-dev" class="timeline-section">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <h1 class="section-title">
+            <span>Dev Pipeline · 00labs</span>
+            <span class="section-badge" style="color:#67E8F9;border-color:rgba(34,211,238,0.3)">8 stages · 1 node per agent</span>
+          </h1>
+          <p class="section-sub">Exact execution order: Gilliard → Atlas → Apolo → Orca (Ghost / Pixel / Orbit) → Reviewer → QA → Shield → Íris</p>
+        </div>
+      </div>
+
+      <div class="sim-bar">
+        <div class="sim-group">
+          <span class="sim-label">Execution route:</span>
+          <button class="pill active-cyan" data-dev-route="all" onclick="setDevRoute('all')">Full-stack (All)</button>
+          <button class="pill" data-dev-route="ghost" onclick="setDevRoute('ghost')">Ghost (Back-end)</button>
+          <button class="pill" data-dev-route="pixel" onclick="setDevRoute('pixel')">Pixel (Front-end)</button>
+          <button class="pill" data-dev-route="orbit" onclick="setDevRoute('orbit')">Orbit (Mobile)</button>
+        </div>
+        <div class="sim-group">
+          <span class="sim-label">Reviewer result:</span>
+          <button class="pill active-green" data-dev-rev="approved" onclick="setDevReviewer('approved')">Approved</button>
+          <button class="pill" data-dev-rev="changes" onclick="setDevReviewer('changes')">Changes Requested</button>
+        </div>
+      </div>
+
+      <div class="svg-scroll">
+        <svg id="svg-dev" class="svg-stage" viewBox="0 0 1440 430" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div id="insp-dev" class="inspector"></div>
+    </section>
+
+    <!-- ==================== TIMELINE 2: ESTEIRA DE MARKETING ==================== -->
+    <section id="sec-mkt" class="timeline-section hidden">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <h1 class="section-title">
+            <span>Marketing Pipeline · 00labs</span>
+            <span class="section-badge" style="color:#F9A8D4;border-color:rgba(236,72,153,0.3)">7 stages · 74 skills</span>
+          </h1>
+          <p class="section-sub">Exact order: Atena (@cmo) → Copy → Approval → Design &amp; Video (Static / UGC) → CMO QA → Board → Media ↺</p>
+        </div>
+      </div>
+
+      <div class="sim-bar">
+        <div class="sim-group">
+          <span class="sim-label">Format:</span>
+          <button class="pill active-magenta" data-mkt-fmt="both" onclick="setMktFormat('both')">Both</button>
+          <button class="pill" data-mkt-fmt="static" onclick="setMktFormat('static')">Static 00log</button>
+          <button class="pill" data-mkt-fmt="ugc" onclick="setMktFormat('ugc')">UGC Video</button>
+        </div>
+        <div class="sim-group">
+          <span class="sim-label">00log audience:</span>
+          <button class="pill active-light" data-mkt-aud="empresa" onclick="setMktAudience('empresa')">Business (light pill · CTA)</button>
+          <button class="pill" data-mkt-aud="entregador" onclick="setMktAudience('entregador')">Courier (green highlighter)</button>
+          <button class="pill" data-mkt-aud="marca" onclick="setMktAudience('marca')">Brand (night cinema)</button>
+        </div>
+      </div>
+
+      <div class="svg-scroll">
+        <svg id="svg-mkt" class="svg-stage" viewBox="0 0 1440 450" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div id="insp-mkt" class="inspector"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== DADOS DAS TIMELINES ====================
+    const DEV_NODES = {
+      gilliard: {
+        id: 'gilliard', order: '1', name: 'Gilliard', role: 'Origin / Decision',
+        x: 84, y: 215, color: '#22D3EE', icon: 'user',
+        action: 'Opening request in 00Flow...',
+        input: 'Business priority, critical incident, or new feature.',
+        work: 'Logs the request in 00Flow or Board and sets scope and priority.',
+        skills: ['00Flow', 'Board / Kanban', 'Strategic Decision'],
+        next: 'Atlas (Orchestrator)'
+      },
+      atlas: {
+        id: 'atlas', order: '2', name: 'Atlas', role: 'Orchestrator',
+        x: 244, y: 215, color: '#874EE8', icon: 'compass',
+        action: 'Prioritizing and dispatching...',
+        input: 'Validated request from Gilliard or a watcher alert.',
+        work: 'Receives, prioritizes in the queue, prevents duplication, and dispatches to the CTO.',
+        skills: ['atlas-vigia', 'despacho', 'atlas-retomar-esteira'],
+        next: 'Apolo (@cto)'
+      },
+      apolo: {
+        id: 'apolo', order: '3', name: 'Apolo (@cto)', role: 'CTO / Engineer',
+        x: 404, y: 215, color: '#874EE8', icon: 'terminal',
+        action: 'Splitting task for Orca...',
+        input: 'Task dispatched by Atlas with product context.',
+        work: 'Designs the technical architecture, splits it into subtasks, and triggers the Orca bots.',
+        skills: ['vigia-codigo', 'doc-wiki', 'Architecture', 'Branch homolog'],
+        next: 'Orca bots (Ghost / Pixel / Orbit)'
+      },
+      ghost: {
+        id: 'ghost', order: '4A', name: 'Ghost', role: 'Back-end · Orca',
+        x: 632, y: 84, color: '#22D3EE', icon: 'server',
+        action: 'Ghost coding the API...',
+        input: 'Endpoint spec, rules, and schema from Apolo.',
+        work: 'Implements APIs, business rules, migrations, and back-end tests.',
+        skills: ['REST APIs', 'Database', 'Business Rules', 'PR homolog'],
+        next: 'Reviewer (Code Review)'
+      },
+      pixel: {
+        id: 'pixel', order: '4B', name: 'Pixel', role: 'Front-end · Orca',
+        x: 632, y: 215, color: '#EC4899', icon: 'layout',
+        action: 'Pixel building the UI...',
+        input: 'API contract and screen requirements from Apolo.',
+        work: 'Builds web interfaces, admin dashboards, and responsive components.',
+        skills: ['Web / Dashboards', 'Interfaces', 'Typecheck & Lint', 'PR homolog'],
+        next: 'Reviewer (Code Review)'
+      },
+      orbit: {
+        id: 'orbit', order: '4C', name: 'Orbit', role: 'Mobile · Orca',
+        x: 632, y: 346, color: '#874EE8', icon: 'phone',
+        action: 'Orbit tuning Flutter...',
+        input: 'API contract and mobile flows from Apolo.',
+        work: 'Builds and validates screens and services in the Flutter apps (00log, 00move, Board).',
+        skills: ['Flutter Apps', 'Mobile Build', 'Crashlytics', 'PR homolog'],
+        next: 'Reviewer (Code Review)'
+      },
+      revisor: {
+        id: 'revisor', order: '5', name: 'Reviewer', role: 'Code Review',
+        x: 860, y: 215, color: '#F59E0B', icon: 'check',
+        action: 'Reviewing PR diffs...',
+        actionReject: 'Sending fixes back to Orca...',
+        input: 'PRs opened on the homolog branch by Ghost, Pixel, and/or Orbit.',
+        work: 'Reviews diffs, standards, and regressions, then issues an APPROVED verdict or requests changes.',
+        skills: ['Code Review', 'APPROVED verdict', 'Regression Checklist'],
+        next: 'QA (if approved) or back to the Orca bots (if changes)'
+      },
+      qa: {
+        id: 'qa', order: '6', name: 'QA', role: 'Tests on homolog',
+        x: 1020, y: 215, color: '#22D3EE', icon: 'flask',
+        action: 'Running suite on homolog...',
+        input: 'PRs approved by the Reviewer and merged into homolog.',
+        work: 'Merges into homolog, runs the fixed regression suite and targeted tests.',
+        skills: ['Merge homolog', 'Fixed Suite', 'Targeted Tests'],
+        next: 'Shield (Security)'
+      },
+      shield: {
+        id: 'shield', order: '7', name: 'Shield', role: 'Security',
+        x: 1180, y: 215, color: '#F59E0B', icon: 'shield',
+        action: 'Shield scanning diffs...',
+        input: 'Code validated by QA on homolog.',
+        work: 'Scans diffs, looks for exposed secrets and CVEs, and runs a security audit.',
+        skills: ['shield-scan', 'shield-sync', 'Secret Detection', 'Audit'],
+        next: 'Íris (DevOps)'
+      },
+      iris: {
+        id: 'iris', order: '8', name: 'Íris (DevOps)', role: 'Infra & Deploy',
+        x: 1344, y: 215, color: '#22D35E', icon: 'rocket',
+        action: 'Promoting homolog → main...',
+        input: 'Package approved by Reviewer, QA, Shield + OK from Gilliard.',
+        work: 'Runs backups, respects the after-6pm window (B2B/Visiun), and deploys to main via PM2/Docker.',
+        skills: ['Backups', 'PM2 / Docker', 'After-6pm Window', 'Deploy main'],
+        next: 'Production live (end of the pipeline)'
+      }
+    };
+
+    const AUDIENCES = {
+      empresa: {
+        label: 'Business (light pill · CTA)',
+        color: '#874EE8',
+        pillBg: '#FBFAFD',
+        sample: 'Static 58: "it rained and your courier [vanished?]" · CTA: "text us on WhatsApp"'
+      },
+      entregador: {
+        label: 'Courier (green highlighter)',
+        color: '#22D35E',
+        pillBg: '#22D35E',
+        sample: 'Static 44: "your parked bike is [money lost]" · no button'
+      },
+      marca: {
+        label: 'Brand (night cinema)',
+        color: '#874EE8',
+        pillBg: '#874EE8',
+        sample: 'Static 19: "made here. for those who are [from here.]" · manifesto, no selling'
+      }
+    };
+
+    const MKT_NODES = {
+      atena: {
+        id: 'atena', order: '1', name: 'Atena (@cmo)', role: 'Strategy & Casting',
+        x: 92, y: 190, color: '#874EE8', icon: 'target',
+        action: 'Setting brief and casting...',
+        input: 'Campaign goal or feedback from the lab (studio-next-batch).',
+        work: 'Defines the offer, angles, separate 00log audience, buyer-match, persona, and cast-sheet.',
+        skills: ['17 skills', 'manual-00log', 'studio-buyer-match', 'studio-creator-persona', 'studio-cast-sheet'],
+        next: 'Copy (Copy & Script)'
+      },
+      copy: {
+        id: 'copy', order: '2', name: 'Copy', role: 'Copy & Script',
+        x: 274, y: 190, color: '#22D3EE', icon: 'pen',
+        action: 'Writing arte_*.md and hooks...',
+        input: 'Brief, 00log audience, and Cast Sheet from Atena.',
+        work: 'Writes arte_*.md + copy_*.md for statics and UGC/demo/objection scripts + hooks.',
+        skills: ['16 skills', 'manual-00log', 'studio-ugc-script', 'studio-hook-bank', 'studio-ad-copy'],
+        next: 'Approval (Cost & Pilot)'
+      },
+      aprovacao: {
+        id: 'aprovacao', order: '3', name: 'Approval', role: 'Cost & Pilot',
+        x: 456, y: 190, color: '#F59E0B', icon: 'lock',
+        action: 'Validating cost and pilot...',
+        input: 'Content finalized by Copy + Higgsfield credit estimate.',
+        work: 'Gilliard + CMO approve the copy, check the higgs-argos balance, and require 1 pilot piece.',
+        skills: ['Gilliard + CMO', 'higgs-argos saldo', 'higgs-argos custo', '1-piece pilot'],
+        next: 'Design & Video (Static / UGC)'
+      },
+      estatico: {
+        id: 'estatico', order: '4A', name: 'Static 00log', role: 'Design · 1080x1350',
+        x: 706, y: 98, color: '#EC4899', icon: 'image',
+        action: 'Design assembling 1080x1350...',
+        input: 'Approved arte_*.md + cost and pilot OK.',
+        work: 'Generates a clean photo in Higgsfield (no text) and applies typography/logo via scripts/montar.py.',
+        skills: ['criativos-00log', 'higgs-argos', 'scripts/montar.py', '1080x1350'],
+        next: 'CMO QA'
+      },
+      ugc: {
+        id: 'ugc', order: '4B', name: 'UGC Video', role: 'Set · Edit · Sound',
+        x: 706, y: 282, color: '#EC4899', icon: 'video',
+        action: 'Producing UGC in Higgsfield...',
+        input: 'Approved UGC script, hooks, and Cast Sheet.',
+        work: 'Set (scene-prompt, shot-list, b-roll) → Edit (2s cuts, captions, safe-zones) → Sound (voiceover, mix).',
+        skills: ['24 skills', 'studio-scene-prompt', 'studio-cut-every-2s', 'studio-captions', 'studio-mix-notes'],
+        next: 'CMO QA'
+      },
+      qacmo: {
+        id: 'qacmo', order: '5', name: 'CMO QA', role: 'Brand Gate',
+        x: 956, y: 190, color: '#874EE8', icon: 'check',
+        action: 'Checking brand, claims, label...',
+        input: 'Rendered 1080x1350 PNGs and/or UGC videos.',
+        work: 'Validates brand, prohibited claims, rights, and the AI label, then approves at the final gate.',
+        skills: ['studio-brand-check', 'studio-claim-check', 'studio-rights-check', 'studio-ai-label', 'studio-final-qa', 'studio-approve-gate'],
+        next: 'Board (Media Hub)'
+      },
+      board: {
+        id: 'board', order: '6', name: 'Board (Hub)', role: 'Official Delivery',
+        x: 1144, y: 190, color: '#22D3EE', icon: 'folder',
+        action: 'Filing media + caption...',
+        input: 'Pieces approved in CMO QA + the copy_*.md file.',
+        work: 'Uploads media and its caption, matched by exact name, to the Media Hub (no duplicates).',
+        skills: ['board-midia', 'midia_abrir', 'Exact-name matching'],
+        next: 'Media (Launch & Lab)'
+      },
+      midia: {
+        id: 'midia', order: '7', name: 'Media', role: 'Launch & Lab',
+        x: 1338, y: 190, color: '#22D35E', icon: 'chart',
+        action: 'Adding UTMs, measuring lab...',
+        input: 'Creatives and captions ready in the Media Hub.',
+        work: 'Sets up UTMs, paused campaigns, and Spark Ads; measures Hook/Hold Rate and logs winners.',
+        skills: ['17 skills', 'studio-names-and-utms', 'studio-paused-build', 'studio-hook-rate', 'studio-winner-log', 'studio-remix-winner'],
+        next: 'Back to Atena (@cmo) via studio-next-batch'
+      }
+    };
+
+    // ==================== ESTADO GLOBAL ====================
+    const app = {
+      view: 'dev',       // 'dev' | 'mkt' | 'both'
+      playing: true,
+      speed: 1,
+      lastTs: 0,
+      dev: {
+        route: 'all',    // 'all' | 'ghost' | 'pixel' | 'orbit'
+        reviewer: 'approved', // 'approved' | 'changes'
+        phase: 0,
+        progress: 0,
+        selected: 'gilliard',
+        returnedOnce: false
+      },
+      mkt: {
+        format: 'both',  // 'both' | 'static' | 'ugc'
+        audience: 'empresa', // 'empresa' | 'entregador' | 'marca'
+        phase: 0,
+        progress: 0,
+        selected: 'atena'
+      }
+    };
+
+    // ==================== ÍCONES SVG MINIMALISTAS ====================
+    function iconSvg(type, color) {
+      const s = `stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+      switch (type) {
+        case 'user': return `<circle cx="12" cy="8" r="3.5" ${s}/><path d="M5.5 19c0-3.2 2.9-5 6.5-5s6.5 1.8 6.5 5" ${s}/>`;
+        case 'compass': return `<circle cx="12" cy="12" r="8" ${s}/><polygon points="15.5,8.5 13.5,13.5 8.5,15.5 10.5,10.5" ${s}/>`;
+        case 'terminal': return `<polyline points="6 9 10 12 6 15" ${s}/><line x1="12" y1="15" x2="18" y2="15" ${s}/>`;
+        case 'server': return `<rect x="4" y="5" width="16" height="5" rx="1.5" ${s}/><rect x="4" y="14" width="16" height="5" rx="1.5" ${s}/>`;
+        case 'layout': return `<rect x="4" y="4" width="16" height="16" rx="2" ${s}/><line x1="4" y1="10" x2="20" y2="10" ${s}/><line x1="10" y1="10" x2="10" y2="20" ${s}/>`;
+        case 'phone': return `<rect x="7" y="3.5" width="10" height="17" rx="2" ${s}/><line x1="11" y1="17" x2="13" y2="17" ${s}/>`;
+        case 'check': return `<circle cx="12" cy="12" r="8" ${s}/><polyline points="8.5 12.2 11 14.7 16 9.5" ${s}/>`;
+        case 'flask': return `<path d="M9 3h6M10 3v5.5L5.5 17a2 2 0 0 0 1.7 3h9.6a2 2 0 0 0 1.7-3L14 8.5V3" ${s}/>`;
+        case 'shield': return `<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" ${s}/>`;
+        case 'rocket': return `<path d="M14 4c3 0 6 3 6 6-3 3-6 5-9 6l-3-3c1-3 3-6 6-9z" ${s}/><path d="M8 13l-3 3 3 3 3-3" ${s}/>`;
+        case 'target': return `<circle cx="12" cy="12" r="8" ${s}/><circle cx="12" cy="12" r="4" ${s}/><circle cx="12" cy="12" r="1" fill="${color}"/>`;
+        case 'pen': return `<path d="M15.5 5.5l3 3L9 18H6v-3l9.5-9.5z" ${s}/>`;
+        case 'lock': return `<rect x="5" y="11" width="14" height="9" rx="2" ${s}/><path d="M8 11V8a4 4 0 0 1 8 0v3" ${s}/>`;
+        case 'image': return `<rect x="4" y="5" width="16" height="14" rx="2" ${s}/><circle cx="9" cy="10" r="1.4" fill="${color}"/><path d="M4 16l4.5-4.5 3.5 3.5 3-3 5 5" ${s}/>`;
+        case 'video': return `<rect x="3.5" y="6.5" width="12" height="11" rx="2" ${s}/><polygon points="15.5,10 20.5,7.5 20.5,16.5 15.5,14" ${s}/>`;
+        case 'folder': return `<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9.5z" ${s}/>`;
+        case 'chart': return `<polyline points="4 17 9 12 13 15 20 7" ${s}/><polyline points="15 7 20 7 20 12" ${s}/>`;
+        default: return `<circle cx="12" cy="12" r="6" ${s}/>`;
+      }
+    }
+
+    // ==================== HELPERS DE ROTA E FASES ====================
+    function getDevActiveOrcas() {
+      if (app.dev.route === 'all') return ['ghost', 'pixel', 'orbit'];
+      return [app.dev.route];
+    }
+
+    function getDevPhases() {
+      const orcas = getDevActiveOrcas();
+      const base = [
+        { nodes: ['gilliard'], edges: ['e-gilliard-atlas'] },
+        { nodes: ['atlas'], edges: ['e-atlas-apolo'] },
+        { nodes: ['apolo'], edges: orcas.map(o => `e-apolo-${o}`) },
+        { nodes: orcas, edges: orcas.map(o => `e-${o}-revisor`) },
+        { nodes: ['revisor'], edges: ['e-revisor-qa'] },
+        { nodes: ['qa'], edges: ['e-qa-shield'] },
+        { nodes: ['shield'], edges: ['e-shield-iris'] },
+        { nodes: ['iris'], edges: [] }
+      ];
+      if (app.dev.reviewer === 'changes') {
+        // Insere fase de retorno do Revisor -> Orca -> Revisor antes de seguir para QA
+        return [
+          base[0], base[1], base[2], base[3],
+          { nodes: ['revisor'], edges: orcas.map(o => `e-rev-back-${o}`), isReject: true },
+          { nodes: orcas, edges: orcas.map(o => `e-${o}-revisor`), isFix: true },
+          { nodes: ['revisor'], edges: ['e-revisor-qa'] },
+          base[5], base[6], base[7]
+        ];
+      }
+      return base;
+    }
+
+    function getMktActiveFormats() {
+      if (app.mkt.format === 'both') return ['estatico', 'ugc'];
+      return app.mkt.format === 'static' ? ['estatico'] : ['ugc'];
+    }
+
+    function getMktPhases() {
+      const fmts = getMktActiveFormats();
+      return [
+        { nodes: ['atena'], edges: ['m-atena-copy'] },
+        { nodes: ['copy'], edges: ['m-copy-aprovacao'] },
+        { nodes: ['aprovacao'], edges: fmts.map(f => `m-aprovacao-${f}`) },
+        { nodes: fmts, edges: fmts.map(f => `m-${f}-qacmo`) },
+        { nodes: ['qacmo'], edges: ['m-qacmo-board'] },
+        { nodes: ['board'], edges: ['m-board-midia'] },
+        { nodes: ['midia'], edges: ['m-loop-back'] }
+      ];
+    }
+
+    // ==================== DESENHO SVG: DEV ====================
+    function bezier(x1, y1, x2, y2) {
+      const dx = (x2 - x1) * 0.5;
+      return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+    }
+
+    function renderDevSvg() {
+      const svg = document.getElementById('svg-dev');
+      const W = 132, H = 76, HW = W / 2, HH = H / 2;
+      const n = DEV_NODES;
+      const orcas = getDevActiveOrcas();
+
+      const edges = [
+        { id: 'e-gilliard-atlas', d: bezier(n.gilliard.x + HW, n.gilliard.y, n.atlas.x - HW, n.atlas.y), color: '#22D3EE' },
+        { id: 'e-atlas-apolo', d: bezier(n.atlas.x + HW, n.atlas.y, n.apolo.x - HW, n.apolo.y), color: '#874EE8' },
+        { id: 'e-apolo-ghost', d: bezier(n.apolo.x + HW, n.apolo.y, n.ghost.x - HW, n.ghost.y), color: '#22D3EE', orca: 'ghost' },
+        { id: 'e-apolo-pixel', d: bezier(n.apolo.x + HW, n.apolo.y, n.pixel.x - HW, n.pixel.y), color: '#EC4899', orca: 'pixel' },
+        { id: 'e-apolo-orbit', d: bezier(n.apolo.x + HW, n.apolo.y, n.orbit.x - HW, n.orbit.y), color: '#874EE8', orca: 'orbit' },
+        { id: 'e-ghost-revisor', d: bezier(n.ghost.x + HW, n.ghost.y, n.revisor.x - HW, n.revisor.y), color: '#22D3EE', orca: 'ghost' },
+        { id: 'e-pixel-revisor', d: bezier(n.pixel.x + HW, n.pixel.y, n.revisor.x - HW, n.revisor.y), color: '#EC4899', orca: 'pixel' },
+        { id: 'e-orbit-revisor', d: bezier(n.orbit.x + HW, n.orbit.y, n.revisor.x - HW, n.revisor.y), color: '#874EE8', orca: 'orbit' },
+        { id: 'e-revisor-qa', d: bezier(n.revisor.x + HW, n.revisor.y, n.qa.x - HW, n.qa.y), color: '#F59E0B' },
+        { id: 'e-qa-shield', d: bezier(n.qa.x + HW, n.qa.y, n.shield.x - HW, n.shield.y), color: '#22D3EE' },
+        { id: 'e-shield-iris', d: bezier(n.shield.x + HW, n.shield.y, n.iris.x - HW, n.iris.y), color: '#22D35E' },
+      ];
+
+      // Arcos de retorno âmbar (Revisor -> Orca)
+      const backEdges = [
+        { id: 'e-rev-back-ghost', d: `M ${n.revisor.x} ${n.revisor.y - HH} C ${n.revisor.x} 20, ${n.ghost.x} 16, ${n.ghost.x} ${n.ghost.y - HH}`, color: '#F59E0B', orca: 'ghost' },
+        { id: 'e-rev-back-pixel', d: `M ${n.revisor.x - 18} ${n.revisor.y - HH} C ${n.revisor.x - 30} 135, ${n.pixel.x + 25} 135, ${n.pixel.x + 16} ${n.pixel.y - HH}`, color: '#F59E0B', orca: 'pixel' },
+        { id: 'e-rev-back-orbit', d: `M ${n.revisor.x} ${n.revisor.y + HH} C ${n.revisor.x} 410, ${n.orbit.x} 412, ${n.orbit.x} ${n.orbit.y + HH}`, color: '#F59E0B', orca: 'orbit' },
+      ];
+
+      let html = `
+        <defs>
+          <filter id="glow-dev" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="4" result="b" />
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <text x="632" y="28" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="700" letter-spacing="1.4" font-family="var(--font-mono)">PARALLEL BRANCH · ORCA BOTS</text>
+      `;
+
+      // Trilhos base
+      edges.forEach(e => {
+        const dim = e.orca && !orcas.includes(e.orca);
+        html += `<path d="${e.d}" fill="none" stroke="#1E293B" stroke-width="2.5" opacity="${dim ? 0.32 : 0.9}" />`;
+        html += `<path id="${e.id}" d="${e.d}" fill="none" stroke="${e.color}" stroke-width="2.8" opacity="0" class="track-active" />`;
+        html += `<circle id="orb-${e.id}" r="5" fill="${e.color}" filter="url(#glow-dev)" opacity="0" />`;
+      });
+
+      // Trilhos de retorno (visíveis só no modo Pediu Ajustes)
+      if (app.dev.reviewer === 'changes') {
+        backEdges.forEach(e => {
+          if (!orcas.includes(e.orca)) return;
+          html += `<path d="${e.d}" fill="none" stroke="rgba(245,158,11,0.22)" stroke-width="2" stroke-dasharray="4 5" />`;
+          html += `<path id="${e.id}" d="${e.d}" fill="none" stroke="${e.color}" stroke-width="2.6" opacity="0" class="track-active" />`;
+          html += `<circle id="orb-${e.id}" r="5" fill="${e.color}" filter="url(#glow-dev)" opacity="0" />`;
+        });
+      }
+
+      // Nós
+      Object.values(n).forEach(nd => {
+        const isOrca = ['ghost', 'pixel', 'orbit'].includes(nd.id);
+        const dim = isOrca && !orcas.includes(nd.id);
+        html += renderNodeSvg('dev', nd, W, H, dim);
+      });
+
+      svg.innerHTML = html;
+      updateDevVisuals();
+    }
+
+    // ==================== DESENHO SVG: MARKETING ====================
+    function renderMktSvg() {
+      const svg = document.getElementById('svg-mkt');
+      const W = 136, H = 78, HW = W / 2, HH = H / 2;
+      const n = MKT_NODES;
+      const fmts = getMktActiveFormats();
+      const audColor = AUDIENCES[app.mkt.audience].color;
+
+      const edges = [
+        { id: 'm-atena-copy', d: bezier(n.atena.x + HW, n.atena.y, n.copy.x - HW, n.copy.y), color: audColor },
+        { id: 'm-copy-aprovacao', d: bezier(n.copy.x + HW, n.copy.y, n.aprovacao.x - HW, n.aprovacao.y), color: '#22D3EE' },
+        { id: 'm-aprovacao-estatico', d: bezier(n.aprovacao.x + HW, n.aprovacao.y, n.estatico.x - HW, n.estatico.y), color: '#EC4899', fmt: 'estatico' },
+        { id: 'm-aprovacao-ugc', d: bezier(n.aprovacao.x + HW, n.aprovacao.y, n.ugc.x - HW, n.ugc.y), color: '#EC4899', fmt: 'ugc' },
+        { id: 'm-estatico-qacmo', d: bezier(n.estatico.x + HW, n.estatico.y, n.qacmo.x - HW, n.qacmo.y), color: '#874EE8', fmt: 'estatico' },
+        { id: 'm-ugc-qacmo', d: bezier(n.ugc.x + HW, n.ugc.y, n.qacmo.x - HW, n.qacmo.y), color: '#874EE8', fmt: 'ugc' },
+        { id: 'm-qacmo-board', d: bezier(n.qacmo.x + HW, n.qacmo.y, n.board.x - HW, n.board.y), color: '#22D3EE' },
+        { id: 'm-board-midia', d: bezier(n.board.x + HW, n.board.y, n.midia.x - HW, n.midia.y), color: '#22D35E' },
+      ];
+
+      // Curva inferior de retorno Mídia -> Atena
+      const loopD = `M ${n.midia.x} ${n.midia.y + HH} L ${n.midia.x} 372 Q ${n.midia.x} 396, ${n.midia.x - 24} 396 L ${n.atena.x + 24} 396 Q ${n.atena.x} 396, ${n.atena.x} 372 L ${n.atena.x} ${n.atena.y + HH + 4}`;
+
+      let html = `
+        <defs>
+          <filter id="glow-mkt" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="4" result="b" />
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <linearGradient id="mktLoopGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#22D35E"/>
+            <stop offset="50%" stop-color="#22D3EE"/>
+            <stop offset="100%" stop-color="${audColor}"/>
+          </linearGradient>
+        </defs>
+        <text x="706" y="34" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="700" letter-spacing="1.4" font-family="var(--font-mono)">BRANCH · DESIGN &amp; VIDEO (24 SKILLS)</text>
+      `;
+
+      edges.forEach(e => {
+        const dim = e.fmt && !fmts.includes(e.fmt);
+        html += `<path d="${e.d}" fill="none" stroke="#1E293B" stroke-width="2.5" opacity="${dim ? 0.3 : 0.9}" />`;
+        html += `<path id="${e.id}" d="${e.d}" fill="none" stroke="${e.color}" stroke-width="2.8" opacity="0" class="track-active" />`;
+        html += `<circle id="orb-${e.id}" r="5" fill="${e.color}" filter="url(#glow-mkt)" opacity="0" />`;
+      });
+
+      // Loop inferior
+      html += `<path d="${loopD}" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="2.5" />`;
+      html += `<path id="m-loop-back" d="${loopD}" fill="none" stroke="url(#mktLoopGrad)" stroke-width="2.8" opacity="0.55" class="track-active" />`;
+      html += `<circle id="orb-m-loop-back" r="5.5" fill="#22D35E" filter="url(#glow-mkt)" opacity="0" />`;
+
+      // Rótulo do loop na base
+      html += `
+        <g transform="translate(715, 396)">
+          <rect x="-132" y="-14" width="264" height="28" rx="14" fill="#131826" stroke="${audColor}" stroke-opacity="0.55" stroke-width="1.2"/>
+          <text x="0" y="4" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="600" font-family="var(--font-mono)">↺ Next batch · studio-next-batch</text>
+        </g>
+      `;
+
+      Object.values(n).forEach(nd => {
+        const isFmt = ['estatico', 'ugc'].includes(nd.id);
+        const dim = isFmt && !fmts.includes(nd.id);
+        html += renderNodeSvg('mkt', nd, W, H, dim);
+      });
+
+      svg.innerHTML = html;
+      updateMktVisuals();
+    }
+
+    // ==================== COMPONENTE DE NÓ SVG ====================
+    function renderNodeSvg(scope, nd, W, H, dim) {
+      const x = nd.x - W / 2;
+      const y = nd.y - H / 2;
+      const glow = scope === 'dev' ? 'url(#glow-dev)' : 'url(#glow-mkt)';
+      return `
+        <g id="node-${scope}-${nd.id}" class="svg-node" opacity="${dim ? 0.32 : 1}" onclick="selectNode('${scope}','${nd.id}')">
+          <!-- Halo pulsante (visível quando ativo) -->
+          <rect id="halo-${scope}-${nd.id}" x="${x - 4}" y="${y - 4}" width="${W + 8}" height="${H + 8}" rx="16"
+                fill="none" stroke="${nd.color}" stroke-width="2.5" opacity="0" filter="${glow}" />
+          <!-- Corpo do nó -->
+          <rect class="node-box" id="box-${scope}-${nd.id}" x="${x}" y="${y}" width="${W}" height="${H}" rx="13"
+                fill="#131826" stroke="${nd.color}" stroke-opacity="0.32" stroke-width="1.4" />
+          <!-- Barra superior de cor -->
+          <rect x="${x + 14}" y="${y}" width="${W - 28}" height="2.6" rx="1.3" fill="${nd.color}" opacity="0.85" />
+          <!-- Badge ordem -->
+          <rect x="${x + 8}" y="${y + 9}" width="24" height="16" rx="5" fill="${nd.color}" fill-opacity="0.16" />
+          <text x="${x + 20}" y="${y + 20.5}" text-anchor="middle" fill="${nd.color}" font-size="9.5" font-weight="700" font-family="var(--font-mono)">${nd.order}</text>
+          <!-- Ícone -->
+          <g transform="translate(${x + W - 28}, ${y + 7}) scale(0.76)">${iconSvg(nd.icon, nd.color)}</g>
+          <!-- Nome & Subtítulo -->
+          <text x="${x + 10}" y="${y + 42}" fill="#F8FAFC" font-size="12.5" font-weight="700" font-family="var(--font-sans)">${nd.name}</text>
+          <text x="${x + 10}" y="${y + 56}" fill="#94A3B8" font-size="10" font-weight="500" font-family="var(--font-sans)">${nd.role}</text>
+          <!-- Badge de Estado -->
+          <text id="st-${scope}-${nd.id}" x="${x + 10}" y="${y + 70}" fill="#64748B" font-size="9" font-weight="700" font-family="var(--font-mono)">WAITING</text>
+          <!-- Etiqueta flutuante de ação em tempo real -->
+          <g id="act-${scope}-${nd.id}" opacity="0" transform="translate(${nd.x}, ${y - 16})">
+            <rect x="-78" y="-11" width="156" height="20" rx="10" fill="#0A0D16" stroke="${nd.color}" stroke-width="1.2" />
+            <text id="act-txt-${scope}-${nd.id}" x="0" y="2.5" text-anchor="middle" fill="#F8FAFC" font-size="9.5" font-weight="600" font-family="var(--font-mono)">${nd.action}</text>
+          </g>
+        </g>
+      `;
+    }
+
+    // ==================== ATUALIZAÇÃO VISUAL DOS NÓS ====================
+    function updateDevVisuals() {
+      const phases = getDevPhases();
+      const cur = phases[app.dev.phase] || phases[0];
+      const doneNodes = new Set();
+      for (let i = 0; i < app.dev.phase; i++) {
+        phases[i].nodes.forEach(id => doneNodes.add(id));
+      }
+
+      Object.keys(DEV_NODES).forEach(id => {
+        const isActive = cur.nodes.includes(id);
+        const isDone = !isActive && doneNodes.has(id);
+        const halo = document.getElementById(`halo-dev-${id}`);
+        const box = document.getElementById(`box-dev-${id}`);
+        const st = document.getElementById(`st-dev-${id}`);
+        const act = document.getElementById(`act-dev-${id}`);
+        const actTxt = document.getElementById(`act-txt-dev-${id}`);
+        if (!halo) return;
+
+        halo.setAttribute('opacity', isActive ? '1' : '0');
+        halo.classList.toggle('node-halo', isActive);
+        box.setAttribute('stroke-opacity', isActive ? '1' : isDone ? '0.65' : '0.28');
+        box.setAttribute('fill', isActive ? '#1A2238' : '#131826');
+
+        if (isActive) {
+          st.textContent = cur.isReject ? 'CHANGES ↺' : 'ACTIVE ●';
+          st.setAttribute('fill', cur.isReject ? '#F59E0B' : '#22D3EE');
+          act.setAttribute('opacity', '1');
+          actTxt.textContent = (cur.isReject && DEV_NODES[id].actionReject) ? DEV_NODES[id].actionReject : DEV_NODES[id].action;
+        } else if (isDone) {
+          st.textContent = 'DONE ✓';
+          st.setAttribute('fill', '#22D35E');
+          act.setAttribute('opacity', '0');
+        } else {
+          st.textContent = 'WAITING';
+          st.setAttribute('fill', '#64748B');
+          act.setAttribute('opacity', '0');
+        }
+      });
+
+      // Atualiza trilhos ativos
+      document.querySelectorAll('#svg-dev .track-active').forEach(p => p.setAttribute('opacity', '0'));
+      cur.edges.forEach(eid => {
+        const p = document.getElementById(eid);
+        if (p) p.setAttribute('opacity', '0.92');
+      });
+
+      app.dev.selected = cur.nodes[0];
+      renderInspector('dev');
+    }
+
+    function updateMktVisuals() {
+      const phases = getMktPhases();
+      const cur = phases[app.mkt.phase] || phases[0];
+      const doneNodes = new Set();
+      for (let i = 0; i < app.mkt.phase; i++) {
+        phases[i].nodes.forEach(id => doneNodes.add(id));
+      }
+
+      Object.keys(MKT_NODES).forEach(id => {
+        const isActive = cur.nodes.includes(id);
+        const isDone = !isActive && doneNodes.has(id);
+        const halo = document.getElementById(`halo-mkt-${id}`);
+        const box = document.getElementById(`box-mkt-${id}`);
+        const st = document.getElementById(`st-mkt-${id}`);
+        const act = document.getElementById(`act-mkt-${id}`);
+        if (!halo) return;
+
+        halo.setAttribute('opacity', isActive ? '1' : '0');
+        halo.classList.toggle('node-halo', isActive);
+        box.setAttribute('stroke-opacity', isActive ? '1' : isDone ? '0.65' : '0.28');
+        box.setAttribute('fill', isActive ? '#1A2238' : '#131826');
+
+        if (isActive) {
+          st.textContent = 'ACTIVE ●';
+          st.setAttribute('fill', AUDIENCES[app.mkt.audience].color);
+          act.setAttribute('opacity', '1');
+        } else if (isDone) {
+          st.textContent = 'DONE ✓';
+          st.setAttribute('fill', '#22D35E');
+          act.setAttribute('opacity', '0');
+        } else {
+          st.textContent = 'WAITING';
+          st.setAttribute('fill', '#64748B');
+          act.setAttribute('opacity', '0');
+        }
+      });
+
+      document.querySelectorAll('#svg-mkt .track-active').forEach(p => {
+        p.setAttribute('opacity', p.id === 'm-loop-back' ? '0.35' : '0');
+      });
+      cur.edges.forEach(eid => {
+        const p = document.getElementById(eid);
+        if (p) p.setAttribute('opacity', '0.95');
+      });
+
+      app.mkt.selected = cur.nodes[0];
+      renderInspector('mkt');
+    }
+
+    // ==================== PAINEL INSPETOR (4 COLUNAS) ====================
+    function renderInspector(scope) {
+      const el = document.getElementById(scope === 'dev' ? 'insp-dev' : 'insp-mkt');
+      const nd = scope === 'dev' ? DEV_NODES[app.dev.selected] : MKT_NODES[app.mkt.selected];
+      if (!nd) return;
+
+      const extraMkt = scope === 'mkt'
+        ? `<div style="margin-top:6px;font-size:11px;font-family:var(--font-mono);color:${AUDIENCES[app.mkt.audience].color}">00log audience: ${AUDIENCES[app.mkt.audience].sample}</div>`
+        : '';
+
+      el.innerHTML = `
+        <div class="insp-col">
+          <div class="insp-k">1. Agent &amp; Order</div>
+          <div class="insp-title">
+            <span class="dot" style="background:${nd.color}"></span>
+            Stage ${nd.order} · ${nd.name}
+          </div>
+          <div class="insp-v" style="color:var(--muted)">${nd.role}</div>
+          ${extraMkt}
+        </div>
+        <div class="insp-col">
+          <div class="insp-k">2. What it receives (Input)</div>
+          <div class="insp-v">${nd.input}</div>
+        </div>
+        <div class="insp-col">
+          <div class="insp-k">3. What it does / Skills &amp; Tools</div>
+          <div class="insp-v">${nd.work}</div>
+          <div class="insp-chips">${nd.skills.map(s => `<span class="chip">${s}</span>`).join('')}</div>
+        </div>
+        <div class="insp-col">
+          <div class="insp-k">4. Hands off to</div>
+          <div class="insp-v" style="font-weight:600;color:#E2E8F0">→ ${nd.next}</div>
+        </div>
+      `;
+    }
+
+    function selectNode(scope, id) {
+      if (scope === 'dev') {
+        app.dev.selected = id;
+        renderInspector('dev');
+      } else {
+        app.mkt.selected = id;
+        renderInspector('mkt');
+      }
+    }
+
+    // ==================== CONTROLES ====================
+    function setView(v) {
+      app.view = v;
+      document.getElementById('sec-dev').classList.toggle('hidden', v === 'mkt');
+      document.getElementById('sec-mkt').classList.toggle('hidden', v === 'dev');
+      ['dev', 'mkt', 'both'].forEach(k => {
+        document.getElementById(`tab-${k}`).classList.toggle('active', k === v);
+      });
+    }
+
+    function togglePlay() {
+      app.playing = !app.playing;
+      document.getElementById('play-ico').textContent = app.playing ? '⏸' : '▶';
+      document.getElementById('play-txt').textContent = app.playing ? 'Pause' : 'Play';
+    }
+
+    function setSpeed(s) {
+      app.speed = s;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.classList.toggle('active', parseFloat(b.dataset.speed) === s);
+      });
+    }
+
+    function stepBy(delta) {
+      if (app.view === 'dev' || app.view === 'both') {
+        const len = getDevPhases().length;
+        app.dev.phase = (app.dev.phase + delta + len) % len;
+        app.dev.progress = 0;
+        updateDevVisuals();
+      }
+      if (app.view === 'mkt' || app.view === 'both') {
+        const len = getMktPhases().length;
+        app.mkt.phase = (app.mkt.phase + delta + len) % len;
+        app.mkt.progress = 0;
+        updateMktVisuals();
+      }
+    }
+
+    function restartAll() {
+      app.dev.phase = 0; app.dev.progress = 0;
+      app.mkt.phase = 0; app.mkt.progress = 0;
+      updateDevVisuals();
+      updateMktVisuals();
+    }
+
+    function setDevRoute(r) {
+      app.dev.route = r;
+      app.dev.phase = 0; app.dev.progress = 0;
+      document.querySelectorAll('[data-dev-route]').forEach(b => {
+        b.className = b.dataset.devRoute === r ? 'pill active-cyan' : 'pill';
+      });
+      renderDevSvg();
+    }
+
+    function setDevReviewer(mode) {
+      app.dev.reviewer = mode;
+      app.dev.phase = 0; app.dev.progress = 0;
+      document.querySelectorAll('[data-dev-rev]').forEach(b => {
+        const active = b.dataset.devRev === mode;
+        b.className = active ? (mode === 'approved' ? 'pill active-green' : 'pill active-amber') : 'pill';
+      });
+      renderDevSvg();
+    }
+
+    function setMktFormat(f) {
+      app.mkt.format = f;
+      app.mkt.phase = 0; app.mkt.progress = 0;
+      document.querySelectorAll('[data-mkt-fmt]').forEach(b => {
+        b.className = b.dataset.mktFmt === f ? 'pill active-magenta' : 'pill';
+      });
+      renderMktSvg();
+      setView('mkt');
+    }
+
+    function setMktAudience(a) {
+      app.mkt.audience = a;
+      document.querySelectorAll('[data-mkt-aud]').forEach(b => {
+        const active = b.dataset.mktAud === a;
+        if (!active) { b.className = 'pill'; return; }
+        b.className = a === 'empresa' ? 'pill active-light' : a === 'entregador' ? 'pill active-green' : 'pill active-purple';
+      });
+      renderMktSvg();
+      setView('mkt');
+    }
+
+    // ==================== LOOP DE ANIMAÇÃO 60FPS ====================
+    function moveOrbs(svgId, activeEdges, progress) {
+      document.querySelectorAll(`#${svgId} circle[id^="orb-"]`).forEach(c => c.setAttribute('opacity', '0'));
+      activeEdges.forEach(eid => {
+        const path = document.getElementById(eid);
+        const orb = document.getElementById(`orb-${eid}`);
+        if (!path || !orb) return;
+        const len = path.getTotalLength();
+        const pt = path.getPointAtLength(len * Math.min(1, Math.max(0, progress)));
+        orb.setAttribute('cx', pt.x);
+        orb.setAttribute('cy', pt.y);
+        orb.setAttribute('opacity', '1');
+      });
+    }
+
+    function tick(ts) {
+      if (!app.lastTs) app.lastTs = ts;
+      const dt = Math.min(0.1, (ts - app.lastTs) / 1000);
+      app.lastTs = ts;
+
+      if (app.playing) {
+        const dur = 2.1 / app.speed;
+
+        if (app.view === 'dev' || app.view === 'both') {
+          const phases = getDevPhases();
+          app.dev.progress += dt / dur;
+          if (app.dev.progress >= 1) {
+            app.dev.progress = 0;
+            app.dev.phase = (app.dev.phase + 1) % phases.length;
+            updateDevVisuals();
+          }
+          moveOrbs('svg-dev', phases[app.dev.phase].edges, app.dev.progress);
+        }
+
+        if (app.view === 'mkt' || app.view === 'both') {
+          const phases = getMktPhases();
+          app.mkt.progress += dt / dur;
+          if (app.mkt.progress >= 1) {
+            app.mkt.progress = 0;
+            app.mkt.phase = (app.mkt.phase + 1) % phases.length;
+            updateMktVisuals();
+          }
+          moveOrbs('svg-mkt', phases[app.mkt.phase].edges, app.mkt.progress);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDevSvg();
+      renderMktSvg();
+      setView('mkt');
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

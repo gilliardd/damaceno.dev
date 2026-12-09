@@ -34,7 +34,7 @@ const PANELS: Panel[] = [
         label: "E-mail",
         placeholder: "voce@exemplo.com",
         type: "email",
-        hint: "Usado nos botões “Enviar e-mail” e “Copiar e-mail”.",
+        hint: "Usado no botão “Copiar e-mail”.",
       },
       {
         key: "contact_whatsapp",
