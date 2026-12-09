@@ -13,6 +13,11 @@ export const SETTING_KEYS = [
   "gtm_id",
   "ga_id",
   "google_site_verification",
+  "video_00log",
+  "video_00move",
+  "video_shield",
+  "video_docskit",
+  "video_agendamento",
 ] as const;
 
 const KEY_SET = new Set<string>(SETTING_KEYS);
@@ -23,6 +28,8 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   contact_whatsapp: "5549999214230",
   social_github: "https://github.com/gilliardd",
   social_linkedin: "https://www.linkedin.com/in/gilliard-damaceno-5449b41b8/",
+  video_00log: "https://youtu.be/T_Q0_88a7HI",
+  video_agendamento: "https://youtu.be/D1k-T8e9dyk",
 };
 
 const HTTPS_KEYS = new Set(["social_github", "social_linkedin", "social_instagram", "social_youtube"]);
@@ -35,6 +42,27 @@ function isHttpsUrl(value: string) {
   } catch {
     return false;
   }
+}
+
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+
+/** ID do vídeo a partir de um link do YouTube (watch, youtu.be, embed, shorts, live) ou do próprio ID. */
+function youtubeId(value: string): string | null {
+  if (YOUTUBE_ID.test(value)) return value;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^(www|m)\./, "");
+  let id: string | null = null;
+  if (host === "youtu.be") id = url.pathname.split("/")[1];
+  else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    const [, first, second] = url.pathname.split("/");
+    id = first === "watch" ? url.searchParams.get("v") : ["embed", "shorts", "live"].includes(first) ? second : null;
+  }
+  return id && YOUTUBE_ID.test(id) ? id : null;
 }
 
 type Prepared = { ok: true; key: string; value: string } | { ok: false; message: string };
@@ -75,6 +103,15 @@ export function prepareSetting(key: unknown, rawValue: unknown): Prepared {
       return { ok: false, message: "Os links das redes sociais devem ser endereços completos, começando com https://" };
     }
     return { ok: true, key, value };
+  }
+
+  // Vídeos dos projetos: qualquer formato de link do YouTube é salvo como https://youtu.be/<id>
+  if (key.startsWith("video_")) {
+    const id = youtubeId(value);
+    if (!id) {
+      return { ok: false, message: "Cole o link do vídeo no YouTube, por exemplo https://youtu.be/T_Q0_88a7HI" };
+    }
+    return { ok: true, key, value: `https://youtu.be/${id}` };
   }
 
   if (key === "pixel_id") {

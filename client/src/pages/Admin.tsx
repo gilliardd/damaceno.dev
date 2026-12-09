@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import "@/admin.css";
 
 type Values = Record<string, string>;
-type TabKey = "contatos" | "redes" | "foto" | "rastreadores";
+type TabKey = "contatos" | "redes" | "foto" | "videos" | "rastreadores";
 
 interface Field {
   key: string;
@@ -63,6 +63,20 @@ const PANELS: Panel[] = [
     title: "Foto",
     description: "Aparece no topo do site, ao lado do seu nome. Sem foto, o topo fica só com o texto.",
     fields: [],
+  },
+  {
+    key: "videos",
+    label: "Vídeos",
+    title: "Vídeos dos projetos",
+    description:
+      "Vídeo de demonstração de cada card da seção Projetos. Cole o link do YouTube. Com vídeo, o card mostra o botão “Assistir demo”; em branco, mostra “Demo em breve”.",
+    fields: [
+      { key: "video_00log", label: "00log", placeholder: "https://youtu.be/…", type: "url" },
+      { key: "video_00move", label: "00move", placeholder: "https://youtu.be/…", type: "url" },
+      { key: "video_shield", label: "Shield", placeholder: "https://youtu.be/…", type: "url" },
+      { key: "video_docskit", label: "docs-kit", placeholder: "https://youtu.be/…", type: "url" },
+      { key: "video_agendamento", label: "Agendamento com IA", placeholder: "https://youtu.be/…", type: "url" },
+    ],
   },
   {
     key: "rastreadores",

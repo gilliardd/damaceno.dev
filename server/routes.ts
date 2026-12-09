@@ -120,7 +120,7 @@ export function registerRoutes(app: Express): void {
   };
 
   // ===== Configurações =====
-  // Públicas: é o que o site mostra (contatos, redes, foto e IDs dos rastreadores)
+  // Públicas: é o que o site mostra (contatos, redes, foto, vídeos dos projetos e IDs dos rastreadores)
   app.get("/api/public/settings", async (_req, res) => res.json(await loadSettings()));
 
   app.get("/api/settings", requireAuth, async (_req, res) => res.json(await loadSettings()));

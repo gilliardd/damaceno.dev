@@ -6,6 +6,7 @@ export const pt = {
     rotulo: "Principal",
     inicio: "damaceno.dev, início",
     idiomas: "Idioma",
+    redes: "Redes sociais",
     seguranca: "Segurança",
     projetos: "Projetos",
     arquitetura: "Arquitetura",
@@ -295,6 +296,9 @@ export const pt = {
 
   demos: {
     log: { title: "00log — Marketplace de entregas", sub: "Node.js · TypeScript · PostgreSQL · Redis · Flutter" },
+    move: { title: "00move — Aplicativo de corridas", sub: "Node.js · TypeScript · PostgreSQL · Flutter" },
+    shield: { title: "Shield — Pentest automatizado", sub: "Node.js · Docker · Auditoria Automatizada" },
+    docs: { title: "docs-kit — Documentação de código versionado", sub: "Funciona com qualquer IA" },
     agendamento: { title: "Agendamento com IA", sub: "Atendimento e agenda automatizados" },
   },
 

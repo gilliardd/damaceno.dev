@@ -6,6 +6,7 @@ export const es: Conteudo = {
     rotulo: "Principal",
     inicio: "damaceno.dev, inicio",
     idiomas: "Idioma",
+    redes: "Redes sociales",
     seguranca: "Seguridad",
     projetos: "Proyectos",
     arquitetura: "Arquitectura",
@@ -295,6 +296,9 @@ export const es: Conteudo = {
 
   demos: {
     log: { title: "00log — Marketplace de entregas", sub: "Node.js · TypeScript · PostgreSQL · Redis · Flutter" },
+    move: { title: "00move — Aplicación de viajes", sub: "Node.js · TypeScript · PostgreSQL · Flutter" },
+    shield: { title: "Shield — Pentest automatizado", sub: "Node.js · Docker · Auditoría Automatizada" },
+    docs: { title: "docs-kit — Documentación de código versionado", sub: "Funciona con cualquier IA" },
     agendamento: { title: "Agendamiento con IA", sub: "Atención y agenda automatizadas" },
   },
 

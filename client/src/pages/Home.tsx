@@ -3,10 +3,13 @@ import { HEAD, LANGS, langPath, type Lang } from "@shared/i18n";
 import { conteudo } from "@/content";
 import { useSettings } from "@/lib/initial-data";
 
-/* 2. MODAL DE VÍDEO (PROJETOS) — títulos em client/src/content */
+/* 2. MODAL DE VÍDEO (PROJETOS) — o vídeo de cada projeto é cadastrado no painel (/admin → Vídeos); títulos em client/src/content */
 const DEMOS = {
-  log: "T_Q0_88a7HI",
-  agendamento: "D1k-T8e9dyk",
+  log: "video_00log",
+  move: "video_00move",
+  shield: "video_shield",
+  docs: "video_docskit",
+  agendamento: "video_agendamento",
 };
 
 /* 3. MODAL DE MAPAS SEPARADOS (IFRAME) — as versões traduzidas ficam em mapas/en e mapas/es */
@@ -49,6 +52,26 @@ function Bandeira({ lang }: { lang: Lang }) {
   );
 }
 
+/* Ícones das redes sociais do cabeçalho (viewBox 24) */
+const ICONES = {
+  GitHub: (
+    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+  ),
+  LinkedIn: (
+    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+  ),
+  Instagram: (
+    <>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="17.4" cy="6.6" r="1.3" />
+    </>
+  ),
+  YouTube: (
+    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+  ),
+};
+
 /** Só aceita link https (os valores vêm do painel). */
 function httpsUrl(value: string | undefined): string | null {
   if (!value) return null;
@@ -87,10 +110,26 @@ export function Home({ lang }: { lang: Lang }) {
   const linkedin = httpsUrl(settings.social_linkedin);
   const instagram = httpsUrl(settings.social_instagram);
   const youtube = httpsUrl(settings.social_youtube);
+  const redes = (
+    [
+      ["GitHub", github],
+      ["LinkedIn", linkedin],
+      ["Instagram", instagram],
+      ["YouTube", youtube],
+    ] as const
+  ).filter((rede): rede is readonly [keyof typeof ICONES, string] => rede[1] !== null);
   const foto = /^\/uploads\/foto-\d+\.\w+$/.test(settings.foto || "") ? settings.foto : "";
 
   const item = t.seguranca.camadas[layer];
-  const video = demo ? { ...t.demos[demo], youtubeId: DEMOS[demo] } : null;
+  // O painel salva os vídeos como https://youtu.be/<id>. Projeto sem vídeo mostra "Demo em breve".
+  const youtubeId = (key: DemoKey) => /^https:\/\/youtu\.be\/([A-Za-z0-9_-]{11})$/.exec(settings[DEMOS[key]] || "")?.[1];
+  const botaoDemo = (key: DemoKey, extra = "") =>
+    youtubeId(key) ? (
+      <button type="button" className={`btn-demo${extra}`} onClick={() => setDemo(key)}>{t.projetos.assistir}</button>
+    ) : (
+      <span className={`em-breve${extra}`}>{t.projetos.emBreve}</span>
+    );
+  const video = demo ? { ...t.demos[demo], youtubeId: youtubeId(demo) ?? "" } : null;
   const mapaUrl = (key: MapKey) => `/mapas/${lang === "pt" ? "" : lang + "/"}${MAPS[key]}`;
   const simulador = mapa ? { title: t.mapas[mapa], sub: mapaUrl(mapa).slice(1), url: mapaUrl(mapa) } : null;
 
@@ -183,6 +222,16 @@ export function Home({ lang }: { lang: Lang }) {
               <a key={id} href={`#${id}`} className={ativo === id ? "ativo" : undefined}>{t.nav[id]}</a>
             ))}
           </nav>
+          <div className="topo-extras">
+            {redes.length > 0 && (
+              <div className="redes" role="group" aria-label={t.nav.redes}>
+                {redes.map(([nome, url]) => (
+                  <a key={nome} href={url} target="_blank" rel="noopener" aria-label={nome} title={nome}>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{ICONES[nome]}</svg>
+                  </a>
+                ))}
+              </div>
+            )}
           <div className="idiomas" role="group" aria-label={t.nav.idiomas}>
             {LANGS.map((l) => (
               <a
@@ -197,6 +246,7 @@ export function Home({ lang }: { lang: Lang }) {
                 <Bandeira lang={l} />
               </a>
             ))}
+          </div>
           </div>
         </div>
       </div>
@@ -300,7 +350,7 @@ export function Home({ lang }: { lang: Lang }) {
             </div>
             <div className="pe">
               <span>{t.projetos.log.stack}</span>
-              <button type="button" className="btn-demo" onClick={() => setDemo("log")}>{t.projetos.assistir}</button>
+              {botaoDemo("log")}
             </div>
           </article>
 
@@ -313,7 +363,7 @@ export function Home({ lang }: { lang: Lang }) {
             </div>
             <div className="pe">
               <span>{t.projetos.move.stack}</span>
-              <span className="em-breve">{t.projetos.emBreve}</span>
+              {botaoDemo("move")}
             </div>
           </article>
 
@@ -331,7 +381,7 @@ export function Home({ lang }: { lang: Lang }) {
             </div>
             <div className="pe">
               <span>{t.projetos.shield.stack}</span>
-              <span className="em-breve">{t.projetos.emBreve}</span>
+              {botaoDemo("shield")}
             </div>
           </article>
 
@@ -344,7 +394,7 @@ export function Home({ lang }: { lang: Lang }) {
             </div>
             <div className="pe">
               <span>{t.projetos.docs.stack}</span>
-              <span className="em-breve">{t.projetos.emBreve}</span>
+              {botaoDemo("docs")}
             </div>
           </article>
 
@@ -356,7 +406,7 @@ export function Home({ lang }: { lang: Lang }) {
               <p>{t.projetos.agenda.texto}</p>
             </div>
             <div className="pe">
-              <button type="button" className="btn-demo so-dir" onClick={() => setDemo("agendamento")}>{t.projetos.assistir}</button>
+              {botaoDemo("agendamento", " so-dir")}
             </div>
           </article>
         </div>
