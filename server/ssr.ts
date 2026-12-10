@@ -31,7 +31,8 @@ export async function withSsr(
   if (!render || kind === "painel") return html;
   try {
     const app = await render(urlPath, settings ?? {});
-    return html.replace('<div id="root"></div>', `<div id="root">${app}</div>`);
+    // Por função: "$'", "$`" e "$&" dentro do conteúdo (vindos do painel) não viram trechos do HTML
+    return html.replace('<div id="root"></div>', () => `<div id="root">${app}</div>`);
   } catch (err) {
     console.error(`Falha ao renderizar ${urlPath} no servidor:`, err);
     return html;

@@ -34,9 +34,11 @@ export const SETTING_DEFAULTS: Record<string, string> = {
 
 const HTTPS_KEYS = new Set(["social_github", "social_linkedin", "social_instagram", "social_youtube"]);
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Sem aspas, <, >, crase e $: o valor vai para HTML e atributos do site
+const EMAIL_RE = /^[^\s@"'<>`$]+@[^\s@"'<>`$]+\.[^\s@"'<>`$]+$/;
 
 function isHttpsUrl(value: string) {
+  if (/[\s"'<>`$\\]/.test(value)) return false;
   try {
     return new URL(value).protocol === "https:";
   } catch {

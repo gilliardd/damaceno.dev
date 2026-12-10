@@ -7,7 +7,7 @@ import fs from "fs";
 import { eq } from "drizzle-orm";
 import { db, tablesReady } from "./db";
 import { setupSession } from "./session";
-import { loginLimiters } from "./security";
+import { loginLimiters, sameOriginOnly } from "./security";
 import { prepareSetting, SETTING_DEFAULTS } from "./settings-rules";
 import { settings, users } from "@shared/schema";
 
@@ -67,6 +67,8 @@ export function registerRoutes(app: Express): void {
     );
   });
 
+  app.use("/api", sameOriginOnly);
+
   setupSession(app);
 
   // ===== Login do painel =====
@@ -81,6 +83,13 @@ export function registerRoutes(app: Express): void {
     const isValid = await bcrypt.compare(password, user ? user.password : DUMMY_PASSWORD_HASH);
     if (!user || !isValid) {
       return res.status(401).json({ message: "Credenciais inválidas" });
+    }
+
+    // Cookie com Secure numa conexão que o Node acha que é HTTP: o express-session não o envia e o
+    // login "funcionaria" sem logar. Quase sempre é proxy HTTPS na frente sem TRUST_PROXY.
+    if (process.env.NODE_ENV === "production" && !req.secure) {
+      console.error("[login] Conexão não reconhecida como HTTPS: confira TRUST_PROXY no .env");
+      return res.status(500).json({ message: "O servidor não reconheceu a conexão como HTTPS. Confira TRUST_PROXY." });
     }
 
     req.session.regenerate((err) => {
@@ -106,7 +115,11 @@ export function registerRoutes(app: Express): void {
   });
 
   app.post("/api/auth/logout", (req, res) => {
-    req.session.destroy(() => {
+    req.session.destroy((err) => {
+      if (err) {
+        console.error("[logout] Falha ao apagar a sessão", err);
+        return res.status(500).json({ message: "Não foi possível sair. Tente novamente." });
+      }
       res.clearCookie("connect.sid");
       res.json({ message: "Logout realizado" });
     });
@@ -121,7 +134,8 @@ export function registerRoutes(app: Express): void {
 
   // ===== Configurações =====
   // Públicas: é o que o site mostra (contatos, redes, foto, vídeos dos projetos e IDs dos rastreadores)
-  app.get("/api/public/settings", async (_req, res) => res.json(await loadSettings()));
+  // Mesma cópia em memória das páginas: visita anônima não gera uma consulta ao banco a cada chamada
+  app.get("/api/public/settings", async (_req, res) => res.json(await loadPageSettings()));
 
   app.get("/api/settings", requireAuth, async (_req, res) => res.json(await loadSettings()));
 

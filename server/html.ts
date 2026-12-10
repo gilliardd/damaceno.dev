@@ -10,7 +10,8 @@ export function withInlineSettings(html: string, settings: Record<string, string
     .replace(/</g, "\\u003c")
     .replace(new RegExp(String.fromCharCode(0x2028), "g"), "\\u2028")
     .replace(new RegExp(String.fromCharCode(0x2029), "g"), "\\u2029");
-  return html.replace("</head>", `<script type="application/json" id="public-settings">${json}</script>\n</head>`);
+  // Substituição por função: numa string, "$'", "$`" e "$&" de um valor seriam trechos do próprio HTML
+  return html.replace("</head>", () => `<script type="application/json" id="public-settings">${json}</script>\n</head>`);
 }
 
 /** Caminho com extensão (/foo.json, /favicon.ico) que não é arquivo: 404, não o index.html do SPA. */
@@ -65,7 +66,7 @@ export function withRouteMeta(
     ];
     const code = settings.google_site_verification;
     if (code) alternates.push(`<meta name="google-site-verification" content="${escapeAttr(code)}">`);
-    return { html: localized.replace("</head>", `${alternates.join("\n")}\n</head>`), status: 200 };
+    return { html: localized.replace("</head>", () => `${alternates.join("\n")}\n</head>`), status: 200 };
   }
   let out = localized.replace("</head>", `<meta name="robots" content="noindex">\n</head>`).replace(/\s*<meta property="og:url"[^>]*>/, "");
   if (kind === "404") out = out.replace(/<title>[^<]*<\/title>/, `<title>${HEAD[lang].notFoundTitle}</title>`);

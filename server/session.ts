@@ -8,8 +8,16 @@ import { sessions } from "@shared/schema";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CLEANUP_MS = 15 * 60 * 1000;
 
+const isProduction = process.env.NODE_ENV === "production";
+
 function resolveSessionSecret(): string {
   const fromEnv = process.env.SESSION_SECRET;
+  if (fromEnv && fromEnv.length >= 32) return fromEnv;
+  // Em produção não sobe sem segredo: com chave aleatória por processo, cada restart desloga todo
+  // mundo e, com mais de um processo, cada um assina com uma chave diferente
+  if (isProduction) {
+    throw new Error("SESSION_SECRET ausente ou curto (mínimo 32 caracteres). Gere com: openssl rand -hex 32");
+  }
   if (fromEnv) return fromEnv;
   console.error(
     "SESSION_SECRET ausente. Foi gerado um segredo aleatório só para este processo. Defina SESSION_SECRET (obrigatório em produção).",
@@ -94,8 +102,10 @@ export function setupSession(app: Express): void {
       saveUninitialized: false,
       cookie: {
         httpOnly: true,
-        sameSite: "lax",
-        secure: "auto",
+        // strict: o cookie nunca vai em requisição iniciada por outro site, nem por subdomínio
+        sameSite: "strict",
+        // Em produção só por HTTPS (atrás de proxy, exige TRUST_PROXY: ver a rota de login)
+        secure: isProduction,
         maxAge: DAY_MS,
       },
     }),

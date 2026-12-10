@@ -8,8 +8,12 @@ import { securityHeaders } from "./security";
 const app = express();
 const httpServer = createServer(app);
 
-const trustProxy = process.env.TRUST_PROXY;
+const trustProxy = process.env.TRUST_PROXY?.trim();
 if (trustProxy) {
+  // `true` confia em qualquer X-Forwarded-For: o IP do login viraria o que o visitante quiser
+  if (/^(true|\*)$/i.test(trustProxy)) {
+    throw new Error("TRUST_PROXY=true não é aceito. Informe o número de proxies (ex.: 1) ou os IPs/CIDRs deles (veja o .env.example).");
+  }
   app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
 }
 
